@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date, time
 
 
 @dataclass(frozen=True)
@@ -29,3 +30,19 @@ class CartModelInfo:
     description: str
     price: int
     cart_count: int
+
+
+@dataclass(frozen=True)
+class ScheduleHour:
+    """Начало и конец интервала в расписании."""
+
+    start_time: time
+    end_time: time
+
+
+@dataclass(frozen=True)
+class ScheduleDay:
+    """Календарная дата и её интервалы расписания."""
+
+    date: date
+    hours: tuple[ScheduleHour, ...]
