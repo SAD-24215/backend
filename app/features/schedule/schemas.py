@@ -1,8 +1,9 @@
 """Схемы ответа с расписанием картинг-центра."""
 
 from datetime import date, time
+from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class HourModel(BaseModel):
@@ -77,3 +78,53 @@ class DayResponse(BaseModel):
     id: int
     date: date
     marshall_id: int | None
+
+
+class CreateHourPayload(HourModel):
+    """Время интервала и рабочий день для его создания.
+
+    Attributes:
+        day_id: Идентификатор рабочего дня.
+    """
+
+    day_id: int = Field(gt=0, le=2_147_483_647)
+
+    @model_validator(mode="after")
+    def validate_interval(self) -> Self:
+        """Проверяет границы интервала в пределах одного рабочего дня.
+
+        Returns:
+            Проверенная схема интервала.
+
+        Raises:
+            ValueError: Указан часовой пояс или конец не позже начала.
+        """
+        if self.start_time.tzinfo is not None or self.end_time.tzinfo is not None:
+            raise ValueError("Use local times without a time zone")
+        if self.end_time <= self.start_time:
+            raise ValueError("end_time must be later than start_time")
+        return self
+
+
+class UpdateHourPayload(CreateHourPayload):
+    """Обновлённые поля существующего интервала.
+
+    Attributes:
+        id: Идентификатор обновляемого интервала.
+    """
+
+    id: int = Field(gt=0, le=2_147_483_647)
+
+
+class HourResponse(HourModel):
+    """Интервал с идентификаторами в базе данных.
+
+    Attributes:
+        id: Идентификатор интервала.
+        day_id: Идентификатор рабочего дня.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    day_id: int

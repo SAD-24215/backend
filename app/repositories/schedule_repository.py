@@ -1,15 +1,18 @@
 """Чтение рабочих дней и их интервалов из базы данных."""
 
-from datetime import date
+from datetime import date, time
 
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.consts.dto import DayDetails, ScheduleDay, ScheduleHour
+from app.consts.dto import DayDetails, HourDetails, ScheduleDay, ScheduleHour
 from app.consts.exceptions import (
     DayAlreadyExistsError,
     DayInUseError,
+    DayNotFoundError,
+    HourAlreadyExistsError,
+    HourInUseError,
     InvalidMarshallError,
 )
 from app.db.models import AvailableHours, Day, Role, User
@@ -159,3 +162,129 @@ class ScheduleRepository:
                 raise DayAlreadyExistsError from exc
             raise
         return DayDetails(id=day.id, date=day.date, marshall_id=day.marshall_id)
+
+    async def get_hour(self, hour_id: int) -> HourDetails | None:
+        """Читает интервал по ID.
+
+        Args:
+            hour_id: Идентификатор интервала.
+
+        Returns:
+            Поля интервала или None, если запись отсутствует.
+        """
+        hour = await self.session.get(AvailableHours, hour_id)
+        return self._hour_details(hour) if hour is not None else None
+
+    async def create_hour(
+        self, *, day_id: int, start_time: time, end_time: time
+    ) -> HourDetails:
+        """Добавляет интервал к рабочему дню.
+
+        Args:
+            day_id: Идентификатор рабочего дня.
+            start_time: Начало интервала.
+            end_time: Конец интервала.
+
+        Returns:
+            Поля созданного интервала.
+
+        Raises:
+            DayNotFoundError: Рабочий день отсутствует.
+            HourAlreadyExistsError: Такой интервал уже есть у рабочего дня.
+        """
+        async with self.session.begin():
+            return await self._save_hour(
+                AvailableHours(), day_id=day_id, start_time=start_time, end_time=end_time
+            )
+
+    async def update_hour(
+        self, hour_id: int, *, day_id: int, start_time: time, end_time: time
+    ) -> HourDetails | None:
+        """Обновляет день и время интервала.
+
+        Args:
+            hour_id: Идентификатор обновляемого интервала.
+            day_id: Идентификатор рабочего дня.
+            start_time: Новое начало интервала.
+            end_time: Новый конец интервала.
+
+        Returns:
+            Обновлённый интервал или None, если запись отсутствует.
+
+        Raises:
+            DayNotFoundError: Рабочий день отсутствует.
+            HourAlreadyExistsError: Такой интервал уже есть у рабочего дня.
+        """
+        async with self.session.begin():
+            hour = await self.session.get(AvailableHours, hour_id, with_for_update=True)
+            if hour is None:
+                return None
+            return await self._save_hour(
+                hour, day_id=day_id, start_time=start_time, end_time=end_time
+            )
+
+    async def delete_hour(self, hour_id: int) -> HourDetails | None:
+        """Удаляет интервал по ID.
+
+        Args:
+            hour_id: Идентификатор удаляемого интервала.
+
+        Returns:
+            Поля удалённого интервала или None, если запись отсутствует.
+
+        Raises:
+            HourInUseError: На интервал ссылается заезд.
+        """
+        statement = (
+            delete(AvailableHours)
+            .where(AvailableHours.id == hour_id)
+            .returning(
+                AvailableHours.id,
+                AvailableHours.day_id,
+                AvailableHours.start_time,
+                AvailableHours.end_time,
+            )
+        )
+        try:
+            async with self.session.begin():
+                result = await self.session.execute(statement)
+                row = result.one_or_none()
+                if row is None:
+                    return None
+                return HourDetails(
+                    id=row.id,
+                    day_id=row.day_id,
+                    start_time=row.start_time,
+                    end_time=row.end_time,
+                )
+        except IntegrityError as exc:
+            if getattr(exc.orig, "sqlstate", None) == "23503":
+                raise HourInUseError from exc
+            raise
+
+    async def _save_hour(
+        self, hour: AvailableHours, *, day_id: int, start_time: time, end_time: time
+    ) -> HourDetails:
+        hour.day_id = day_id
+        hour.start_time = start_time
+        hour.end_time = end_time
+        self.session.add(hour)
+        try:
+            await self.session.flush()
+        except IntegrityError as exc:
+            sqlstate = getattr(exc.orig, "sqlstate", None)
+            if sqlstate == "23503":
+                raise DayNotFoundError from exc
+            if sqlstate == "23505":
+                raise HourAlreadyExistsError from exc
+            raise
+        return self._hour_details(hour)
+
+    @staticmethod
+    def _hour_details(hour: AvailableHours) -> HourDetails:
+        return HourDetails(
+            id=hour.id,
+            day_id=hour.day_id,
+            start_time=hour.start_time,
+            end_time=hour.end_time,
+        )

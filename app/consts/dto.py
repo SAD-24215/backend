@@ -61,3 +61,16 @@ class DayDetails:
     id: int
     date: date
     marshall_id: int | None
+
+
+@dataclass(frozen=True)
+class HourDetails(ScheduleHour):
+    """Интервал расписания с идентификаторами в базе данных.
+
+    Attributes:
+        id: Идентификатор интервала.
+        day_id: Идентификатор рабочего дня.
+    """
+
+    id: int
+    day_id: int

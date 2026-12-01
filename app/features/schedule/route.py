@@ -8,13 +8,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.consts.exceptions import (
     DayAlreadyExistsError,
     DayInUseError,
+    DayNotFoundError,
+    HourAlreadyExistsError,
+    HourInUseError,
     InvalidMarshallError,
 )
 from app.db.session import get_session
 from app.features.schedule.schemas import (
     AddDayPayload,
+    CreateHourPayload,
     DayResponse,
+    HourResponse,
     UpdateDayPayload,
+    UpdateHourPayload,
     WeekResponse,
 )
 from app.features.user.route import require_admin
@@ -200,3 +206,139 @@ async def delete_day(
     if day is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Day not found")
     return DayResponse.model_validate(day)
+
+
+@router.get(
+    "/api/v1/shedule/hours",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_admin)],
+)
+async def get_hour(
+    hour_id: Annotated[int, Query(gt=0, le=2_147_483_647)],
+    service: Annotated[ScheduleService, Depends(get_schedule_service)],
+) -> HourResponse:
+    """Возвращает интервал по ID.
+
+    Args:
+        hour_id: Идентификатор интервала.
+        service: Сервис расписания.
+
+    Returns:
+        ID интервала, ID дня, начало и конец.
+
+    Raises:
+        HTTPException: HTTP 404, если интервал не найден.
+    """
+    hour = await service.get_hour(hour_id)
+    if hour is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Hour not found")
+    return HourResponse.model_validate(hour)
+
+
+@router.post(
+    "/api/v1/shedule/hours",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
+)
+async def create_hour(
+    payload: CreateHourPayload,
+    service: Annotated[ScheduleService, Depends(get_schedule_service)],
+) -> HourResponse:
+    """Добавляет интервал к рабочему дню.
+
+    Args:
+        payload: ID дня, начало и конец интервала.
+        service: Сервис расписания.
+
+    Returns:
+        Поля созданного интервала.
+
+    Raises:
+        HTTPException: HTTP 404 при отсутствии дня или HTTP 409 при дубликате.
+    """
+    try:
+        hour = await service.create_hour(
+            day_id=payload.day_id,
+            start_time=payload.start_time,
+            end_time=payload.end_time,
+        )
+    except DayNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Day not found") from exc
+    except HourAlreadyExistsError as exc:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail="Hour already exists for this day"
+        ) from exc
+    return HourResponse.model_validate(hour)
+
+
+@router.put(
+    "/api/v1/shedule/hours",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_admin)],
+)
+async def update_hour(
+    payload: UpdateHourPayload,
+    service: Annotated[ScheduleService, Depends(get_schedule_service)],
+) -> HourResponse:
+    """Обновляет интервал по ID из тела запроса.
+
+    Args:
+        payload: ID интервала, ID дня и новые время начала и окончания.
+        service: Сервис расписания.
+
+    Returns:
+        Обновлённые поля интервала.
+
+    Raises:
+        HTTPException: HTTP 404 при отсутствии интервала или дня, HTTP 409
+            при дубликате.
+    """
+    try:
+        hour = await service.update_hour(
+            payload.id,
+            day_id=payload.day_id,
+            start_time=payload.start_time,
+            end_time=payload.end_time,
+        )
+    except DayNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Day not found") from exc
+    except HourAlreadyExistsError as exc:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail="Hour already exists for this day"
+        ) from exc
+    if hour is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Hour not found")
+    return HourResponse.model_validate(hour)
+
+
+@router.delete(
+    "/api/v1/shedule/hours",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_admin)],
+)
+async def delete_hour(
+    hour_id: Annotated[int, Query(gt=0, le=2_147_483_647)],
+    service: Annotated[ScheduleService, Depends(get_schedule_service)],
+) -> HourResponse:
+    """Удаляет интервал по ID.
+
+    Args:
+        hour_id: Идентификатор удаляемого интервала.
+        service: Сервис расписания.
+
+    Returns:
+        Поля удалённого интервала.
+
+    Raises:
+        HTTPException: HTTP 404, если интервала нет, или HTTP 409,
+            если на него ссылается заезд.
+    """
+    try:
+        hour = await service.delete_hour(hour_id)
+    except HourInUseError as exc:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail="Hour is linked to a run"
+        ) from exc
+    if hour is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Hour not found")
+    return HourResponse.model_validate(hour)

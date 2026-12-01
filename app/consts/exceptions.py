@@ -28,3 +28,15 @@ class DayAlreadyExistsError(Exception):
 
 class DayInUseError(Exception):
     """День связан с другими записями и не может быть удалён."""
+
+
+class DayNotFoundError(Exception):
+    """Рабочий день с указанным ID отсутствует."""
+
+
+class HourAlreadyExistsError(Exception):
+    """На рабочий день уже добавлен интервал с таким временем."""
+
+
+class HourInUseError(Exception):
+    """На интервал ссылаются другие записи."""
