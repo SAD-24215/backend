@@ -46,3 +46,18 @@ class ScheduleDay:
 
     date: date
     hours: tuple[ScheduleHour, ...]
+
+
+@dataclass(frozen=True)
+class DayDetails:
+    """Дата и назначение маршала для записи Day.
+
+    Attributes:
+        id: Внутренний ID записи.
+        date: Дата рабочего дня.
+        marshall_id: ID маршала или None, если он не назначен.
+    """
+
+    id: int
+    date: date
+    marshall_id: int | None

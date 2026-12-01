@@ -16,3 +16,15 @@ class CartInUseError(Exception):
 
 class CartModelInUseError(Exception):
     pass
+
+
+class InvalidMarshallError(Exception):
+    """Указанный пользователь не является маршалом."""
+
+
+class DayAlreadyExistsError(Exception):
+    """У этого маршала уже есть рабочий день на указанную дату."""
+
+
+class DayInUseError(Exception):
+    """День связан с другими записями и не может быть удалён."""
