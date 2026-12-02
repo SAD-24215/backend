@@ -16,7 +16,7 @@ class ScheduleService:
     def __init__(self, repository: ScheduleRepository) -> None:
         self.repository = repository
 
-    async def get_week(self) -> list[ScheduleDay] | None:
+    async def get_week(self) -> list[ScheduleDay]:
         """Формирует расписание с понедельника по воскресенье.
 
         Returns:
@@ -26,17 +26,13 @@ class ScheduleService:
         start = today - timedelta(days=today.weekday())
 
         week = []
-        has_scheduled_day = False
         for offset in range(7):
             day_date = start + timedelta(days=offset)
             day = await self.repository.get_day(day_date)
-            if day is None:
-                day = ScheduleDay(date=day_date, hours=())
-            else:
-                has_scheduled_day = True
-            week.append(day)
+            if day is not None:
+                week.append(day)
 
-        return week if has_scheduled_day else None
+        return week
 
     async def get_day_by_id(self, day_id: int) -> DayDetails | None:
         """Читает запись рабочего дня.
