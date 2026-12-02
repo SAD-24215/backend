@@ -47,6 +47,7 @@ class ScheduleDay:
     id: int
     date: date
     hours: tuple[ScheduleHour, ...]
+    marshal_id: int | None
 
 
 @dataclass(frozen=True)

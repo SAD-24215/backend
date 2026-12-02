@@ -38,7 +38,9 @@ class ScheduleRepository:
             День с уникальными интервалами или None, если даты нет в расписании.
         """
         statement = (
-            select(Day.id, AvailableHours.start_time, AvailableHours.end_time)
+            select(
+                Day.id, Day.marshall_id, AvailableHours.start_time, AvailableHours.end_time
+            )
             .select_from(Day)
             .outerjoin(AvailableHours, AvailableHours.day_id == Day.id)
             .where(Day.date == day_date)
@@ -50,13 +52,13 @@ class ScheduleRepository:
         if not rows:
             return None
 
-        day_id = rows[0][0]
+        day_id, marshal_id, _, _ = rows[0]
         hours = tuple(
             ScheduleHour(start_time=start_time, end_time=end_time)
-            for _, start_time, end_time in rows
+            for _, _, start_time, end_time in rows
             if start_time is not None and end_time is not None
         )
-        return ScheduleDay(id=day_id, date=day_date, hours=hours)
+        return ScheduleDay(id=day_id, date=day_date, hours=hours, marshal_id=marshal_id)
 
     async def get_day_by_id(self, day_id: int) -> DayDetails | None:
         """Получает поля рабочего дня по ID.

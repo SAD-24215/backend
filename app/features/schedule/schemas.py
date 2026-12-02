@@ -24,11 +24,13 @@ class DayModel(BaseModel):
     Attributes:
         date: Дата.
         hours: Интервалы по времени начала. Пустой список, если их нет.
+        marshal_id: ID маршала для записи дня или None.
     """
 
     id: int
     date: date
     hours: list[HourModel]
+    marshal_id: int | None
 
 
 class WeekResponse(BaseModel):
