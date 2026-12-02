@@ -72,7 +72,7 @@ async def get_week(
 
 
 @router.get(
-    "/api/v1/shedule/day",
+    "/api/v1/shedule/days",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(require_admin)],
 )
@@ -99,7 +99,7 @@ async def get_day(
 
 
 @router.post(
-    "/api/v1/shedule/day",
+    "/api/v1/shedule/days",
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(require_admin)],
 )
@@ -136,7 +136,7 @@ async def add_day(
 
 
 @router.put(
-    "/api/v1/shedule/day",
+    "/api/v1/shedule/days",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(require_admin)],
 )
@@ -176,7 +176,7 @@ async def update_day(
 
 
 @router.delete(
-    "/api/v1/shedule/day",
+    "/api/v1/shedule/days",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(require_admin)],
 )

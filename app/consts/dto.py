@@ -44,6 +44,7 @@ class ScheduleHour:
 class ScheduleDay:
     """Календарная дата и её интервалы расписания."""
 
+    id: int
     date: date
     hours: tuple[ScheduleHour, ...]
 

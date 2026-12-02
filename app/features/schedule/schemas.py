@@ -26,6 +26,7 @@ class DayModel(BaseModel):
         hours: Интервалы по времени начала. Пустой список, если их нет.
     """
 
+    id: int
     date: date
     hours: list[HourModel]
 

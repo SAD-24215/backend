@@ -38,7 +38,7 @@ class ScheduleRepository:
             День с уникальными интервалами или None, если даты нет в расписании.
         """
         statement = (
-            select(AvailableHours.start_time, AvailableHours.end_time)
+            select(Day.id, AvailableHours.start_time, AvailableHours.end_time)
             .select_from(Day)
             .outerjoin(AvailableHours, AvailableHours.day_id == Day.id)
             .where(Day.date == day_date)
@@ -50,12 +50,13 @@ class ScheduleRepository:
         if not rows:
             return None
 
+        day_id = rows[0][0]
         hours = tuple(
             ScheduleHour(start_time=start_time, end_time=end_time)
-            for start_time, end_time in rows
+            for _, start_time, end_time in rows
             if start_time is not None and end_time is not None
         )
-        return ScheduleDay(date=day_date, hours=hours)
+        return ScheduleDay(id=day_id, date=day_date, hours=hours)
 
     async def get_day_by_id(self, day_id: int) -> DayDetails | None:
         """Получает поля рабочего дня по ID.
@@ -86,16 +87,18 @@ class ScheduleRepository:
             InvalidMarshallError: Пользователь не найден или его роль не marshal.
         """
         async with self.session.begin():
-            return await self._save_day(Day(), day_date=day_date, marshall_id=marshall_id)
+            return await self._save_day(
+                Day(), day_date=day_date, marshall_id=marshall_id
+            )
 
     async def update_day(
-        self, day_id: int, *, day_date: date, marshall_id: int | None
+        self, day_id: int, *, day_date: date | None = None, marshall_id: int | None
     ) -> DayDetails | None:
         """Обновляет дату и назначение рабочего дня.
 
         Args:
             day_id: Идентификатор обновляемой записи.
-            day_date: Новая дата.
+            day_date: Новая дата. Если не задана, сохраняется текущая.
             marshall_id: ID маршала или None для снятия назначения.
 
         Returns:
@@ -109,7 +112,11 @@ class ScheduleRepository:
             day = await self.session.get(Day, day_id, with_for_update=True)
             if day is None:
                 return None
-            return await self._save_day(day, day_date=day_date, marshall_id=marshall_id)
+            return await self._save_day(
+                day,
+                day_date=day.date if day_date is None else day_date,
+                marshall_id=marshall_id,
+            )
 
     async def delete_day(self, day_id: int) -> DayDetails | None:
         """Удаляет рабочий день по ID.
@@ -194,7 +201,10 @@ class ScheduleRepository:
         """
         async with self.session.begin():
             return await self._save_hour(
-                AvailableHours(), day_id=day_id, start_time=start_time, end_time=end_time
+                AvailableHours(),
+                day_id=day_id,
+                start_time=start_time,
+                end_time=end_time,
             )
 
     async def update_hour(
