@@ -40,3 +40,7 @@ class HourAlreadyExistsError(Exception):
 
 class HourInUseError(Exception):
     """На интервал ссылаются другие записи."""
+
+
+class RecordingConflictError(Exception):
+    """Выбранный карт недоступен для записи на заезд."""

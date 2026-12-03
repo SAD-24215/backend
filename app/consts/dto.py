@@ -76,3 +76,22 @@ class HourDetails(ScheduleHour):
 
     id: int
     day_id: int
+
+
+@dataclass(frozen=True)
+class RecordingDetails:
+    """Поля записи на заезд.
+
+    Attributes:
+        id: Идентификатор заезда.
+        customer_id: Идентификатор записанного пользователя.
+        available_hours_id: Идентификатор интервала.
+        total_price: Цена при создании записи.
+        is_cancelled: Признак отмены.
+    """
+
+    id: int
+    customer_id: int
+    available_hours_id: int
+    total_price: int
+    is_cancelled: bool
