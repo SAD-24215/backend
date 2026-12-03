@@ -14,13 +14,13 @@ class RecordPayload(BaseModel):
         user_id: Идентификатор записываемого пользователя.
         hour_id: Идентификатор интервала.
         day_id: Идентификатор рабочего дня.
-        cart_id: Идентификатор выбранного карта.
+        cart_model_id: Идентификатор выбранной модели карта.
     """
 
     user_id: PositiveId
     hour_id: PositiveId
     day_id: PositiveId
-    cart_id: PositiveId
+    cart_model_id: PositiveId
 
 
 class UnrecordQuery(BaseModel):

@@ -22,6 +22,7 @@ from app.services.info_service import InfoService
 from .schemas import (
     AddCartModelPayload,
     AddCartPayload,
+    AvailableCartModelResponse,
     CartingPayload,
     CartingResponse,
     CartModel,
@@ -354,3 +355,34 @@ async def update_cart_model(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Cart model not found"
             )
         return await _info_response(await info_service.get_info(), info_service)
+
+
+@router.get(
+    "/api/v1/carts/available",
+    status_code=status.HTTP_200_OK,
+)
+async def get_available_carts(
+    day_id: Annotated[int, Query(gt=0, le=2_147_483_647)],
+    hour_id: Annotated[int, Query(gt=0, le=2_147_483_647)],
+    service: Annotated[CartService, Depends(get_cart_service)],
+) -> list[AvailableCartModelResponse]:
+    """Возвращает количество свободных картов каждой модели.
+
+    Args:
+        day_id: Идентификатор рабочего дня.
+        hour_id: Идентификатор интервала.
+        service: Сервис картов.
+
+    Returns:
+        Модели и число свободных картов на указанный интервал.
+
+    Raises:
+        HTTPException: HTTP 404, если интервал не найден у этого дня.
+    """
+    models = await service.get_available_models(day_id=day_id, hour_id=hour_id)
+    if models is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Day or hour not found")
+    return [
+        AvailableCartModelResponse.model_validate(model, from_attributes=True)
+        for model in models
+    ]

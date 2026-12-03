@@ -1,5 +1,6 @@
 """Операции с картами и их моделями."""
 
+from app.consts.dto import AvailableCartModel
 from app.repositories.cart_repository import CartRepository
 
 
@@ -12,6 +13,20 @@ class CartService:
 
     def __init__(self, repository: CartRepository) -> None:
         self.repository = repository
+
+    async def get_available_models(
+        self, *, day_id: int, hour_id: int
+    ) -> list[AvailableCartModel] | None:
+        """Читает количество свободных картов по моделям.
+
+        Args:
+            day_id: Идентификатор рабочего дня.
+            hour_id: Идентификатор интервала.
+
+        Returns:
+            Модели со счётчиками или None, если интервал не найден.
+        """
+        return await self.repository.get_available_models(day_id=day_id, hour_id=hour_id)
 
     async def add_cart(self, *, cart_model_id: int, is_available: bool) -> int:
         """Создаёт карт выбранной модели.

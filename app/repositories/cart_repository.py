@@ -1,15 +1,16 @@
-"""Создание, обновление и удаление картов и их моделей."""
+"""Операции с картами, моделями и их доступностью."""
 
-from sqlalchemy import delete, insert, update
+from sqlalchemy import Select, delete, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.consts.dto import AvailableCartModel, BookingSlot
 from app.consts.exceptions import (
     CartInUseError,
     CartModelInUseError,
     CartModelNotFoundError,
 )
-from app.db.models import Cart, CartModel
+from app.db.models import AvailableHours, Cart, CartModel, Day, Run, RunCart
 
 
 class CartRepository:
@@ -21,6 +22,118 @@ class CartRepository:
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
+
+    async def get_booking_slot(
+        self, *, day_id: int, hour_id: int, lock: bool = False
+    ) -> BookingSlot | None:
+        """Получает интервал указанного дня.
+
+        Args:
+            day_id: Идентификатор рабочего дня.
+            hour_id: Идентификатор интервала.
+            lock: Защищает дату и интервал от изменения до конца транзакции.
+
+        Returns:
+            Дата и время интервала или None, если он не относится к этому дню.
+        """
+        statement = (
+            select(Day.date, AvailableHours.start_time, AvailableHours.end_time)
+            .select_from(AvailableHours)
+            .join(Day, Day.id == AvailableHours.day_id)
+            .where(AvailableHours.id == hour_id, Day.id == day_id)
+        )
+        if lock:
+            statement = statement.with_for_update(read=True)
+        row = (await self.session.execute(statement)).one_or_none()
+        if row is None:
+            return None
+        return BookingSlot(date=row.date, start_time=row.start_time, end_time=row.end_time)
+
+    async def get_available_models(
+        self, *, day_id: int, hour_id: int
+    ) -> list[AvailableCartModel] | None:
+        """Считает свободные карты по моделям.
+
+        Args:
+            day_id: Идентификатор рабочего дня.
+            hour_id: Идентификатор интервала.
+
+        Returns:
+            Модели с количеством свободных картов или None, если интервал не найден.
+        """
+        slot = await self.get_booking_slot(day_id=day_id, hour_id=hour_id)
+        if slot is None:
+            return None
+
+        available_carts = self._available_carts(slot).subquery()
+        statement = (
+            select(
+                CartModel.id,
+                CartModel.model,
+                func.count(available_carts.c.id).label("available_count"),
+            )
+            .outerjoin(available_carts, available_carts.c.cart_model_id == CartModel.id)
+            .group_by(CartModel.id, CartModel.model)
+            .order_by(CartModel.id)
+        )
+        rows = await self.session.execute(statement)
+        return [
+            AvailableCartModel(
+                cart_model_id=row.id, name=row.model, available_count=row.available_count
+            )
+            for row in rows
+        ]
+
+    async def lock_available_cart_id(
+        self, cart_model_id: int, slot: BookingSlot
+    ) -> int | None:
+        """Выбирает свободный карт под блокировкой в текущей транзакции.
+
+        Args:
+            cart_model_id: Идентификатор нужной модели.
+            slot: Дата и время записи.
+
+        Returns:
+            ID выбранного карта или None, если свободных картов нет.
+        """
+        candidates = (
+            select(Cart.id)
+            .where(Cart.cart_model_id == cart_model_id, Cart.is_available.is_(True))
+            .order_by(Cart.id)
+            .with_for_update()
+        )
+        cart_ids = (await self.session.scalars(candidates)).all()
+        if not cart_ids:
+            return None
+
+        statement = (
+            self._available_carts(slot)
+            .where(Cart.id.in_(cart_ids))
+            .order_by(Cart.id)
+            .limit(1)
+        )
+        return await self.session.scalar(statement)
+
+    @staticmethod
+    def _available_carts(slot: BookingSlot) -> Select[tuple[int, int]]:
+        booked = (
+            select(RunCart.id)
+            .join(Run, Run.id == RunCart.run_id)
+            .join(AvailableHours, AvailableHours.id == Run.available_hours_id)
+            .join(Day, Day.id == AvailableHours.day_id)
+            .where(
+                RunCart.cart_id == Cart.id,
+                Run.is_cancelled.is_(False),
+                Day.date == slot.date,
+                AvailableHours.start_time < slot.end_time,
+                AvailableHours.end_time > slot.start_time,
+            )
+            .correlate(Cart)
+            .exists()
+        )
+        return select(Cart.id, Cart.cart_model_id).where(
+            Cart.is_available.is_(True), ~booked
+        )
 
     async def add_cart(self, *, cart_model_id: int, is_available: bool) -> int:
         """Добавляет карт в текущей транзакции.

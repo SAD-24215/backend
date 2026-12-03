@@ -15,7 +15,7 @@ class RecordingService:
         self.repository = repository
 
     async def record(
-        self, *, user_id: int, hour_id: int, day_id: int, cart_id: int
+        self, *, user_id: int, hour_id: int, day_id: int, cart_model_id: int
     ) -> RecordingDetails | None:
         """Записывает пользователя на заезд.
 
@@ -23,16 +23,19 @@ class RecordingService:
             user_id: Идентификатор записываемого пользователя.
             hour_id: Идентификатор интервала.
             day_id: Идентификатор рабочего дня.
-            cart_id: Идентификатор выбранного карта.
+            cart_model_id: Идентификатор выбранной модели карта.
 
         Returns:
             Созданный заезд или None, если нужная запись отсутствует.
 
         Raises:
-            RecordingConflictError: Карт недоступен или занят на этом интервале.
+            RecordingConflictError: На этот интервал нет свободных картов модели.
         """
         return await self.repository.record(
-            user_id=user_id, hour_id=hour_id, day_id=day_id, cart_id=cart_id
+            user_id=user_id,
+            hour_id=hour_id,
+            day_id=day_id,
+            cart_model_id=cart_model_id,
         )
 
     async def unrecord(self, *, run_id: int, user_id: int) -> RecordingDetails | None:

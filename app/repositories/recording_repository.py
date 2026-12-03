@@ -5,7 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.consts.dto import RecordingDetails
 from app.consts.exceptions import RecordingConflictError
-from app.db.models import AvailableHours, Cart, CartModel, Day, Run, RunCart, User
+from app.db.models import CartModel, Run, RunCart, User
+from app.repositories.cart_repository import CartRepository
 
 
 class RecordingRepository:
@@ -17,24 +18,25 @@ class RecordingRepository:
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
+        self.carts = CartRepository(session)
 
     async def record(
-        self, *, user_id: int, hour_id: int, day_id: int, cart_id: int
+        self, *, user_id: int, hour_id: int, day_id: int, cart_model_id: int
     ) -> RecordingDetails | None:
-        """Создаёт заезд и привязывает к нему выбранный карт в одной транзакции.
+        """Создаёт заезд и подбирает свободный карт в одной транзакции.
 
         Args:
             user_id: Идентификатор записываемого пользователя.
             hour_id: Идентификатор интервала.
             day_id: Идентификатор дня, к которому относится интервал.
-            cart_id: Идентификатор выбранного карта.
+            cart_model_id: Идентификатор выбранной модели карта.
 
         Returns:
             Созданный заезд или None, если пользователь, интервал на указанном
-            дне или карт отсутствует.
+            дне или модель отсутствует.
 
         Raises:
-            RecordingConflictError: Карт недоступен или занят на этом интервале.
+            RecordingConflictError: На этот интервал нет свободных картов модели.
         """
         async with self.session.begin():
             user = (
@@ -43,51 +45,25 @@ class RecordingRepository:
             if await self.session.scalar(user) is None:
                 return None
 
-            slot_query = (
-                select(Day.date, AvailableHours.start_time, AvailableHours.end_time)
-                .select_from(AvailableHours)
-                .join(Day, Day.id == AvailableHours.day_id)
-                .where(AvailableHours.id == hour_id, Day.id == day_id)
-                .with_for_update(read=True)
+            slot = await self.carts.get_booking_slot(
+                day_id=day_id, hour_id=hour_id, lock=True
             )
-            slot = (await self.session.execute(slot_query)).one_or_none()
             if slot is None:
                 return None
 
-            cart_query = (
-                select(Cart.is_available, CartModel.price)
-                .select_from(Cart)
-                .join(CartModel, CartModel.id == Cart.cart_model_id)
-                .where(Cart.id == cart_id)
-                .with_for_update(of=Cart)
+            price = await self.session.scalar(
+                select(CartModel.price).where(CartModel.id == cart_model_id)
             )
-            cart = (await self.session.execute(cart_query)).one_or_none()
-            if cart is None:
+            if price is None:
                 return None
-            if not cart.is_available:
+            cart_id = await self.carts.lock_available_cart_id(cart_model_id, slot)
+            if cart_id is None:
                 raise RecordingConflictError("Cart is unavailable")
-
-            booked = (
-                select(RunCart.id)
-                .join(Run, Run.id == RunCart.run_id)
-                .join(AvailableHours, AvailableHours.id == Run.available_hours_id)
-                .join(Day, Day.id == AvailableHours.day_id)
-                .where(
-                    RunCart.cart_id == cart_id,
-                    Run.is_cancelled.is_(False),
-                    Day.date == slot.date,
-                    AvailableHours.start_time < slot.end_time,
-                    AvailableHours.end_time > slot.start_time,
-                )
-                .exists()
-            )
-            if await self.session.scalar(select(booked)):
-                raise RecordingConflictError("Карт уже бронирован")
 
             run = Run(
                 customer_id=user_id,
                 available_hours_id=hour_id,
-                total_price=cart.price,
+                total_price=price,
                 is_cancelled=False,
                 run_carts=[RunCart(cart_id=cart_id)],
             )

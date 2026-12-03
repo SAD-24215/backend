@@ -46,7 +46,7 @@ async def record(
     """Записывает пользователя на заезд.
 
     Args:
-        payload: ID пользователя, интервала, рабочего дня и карта.
+        payload: ID пользователя, интервала, рабочего дня и модели карта.
         actor_id: ID инициатора из access-токена.
         users: Сервис проверки роли администратора.
         service: Сервис записи на заезд.
@@ -56,7 +56,7 @@ async def record(
 
     Raises:
         HTTPException: HTTP 403 при отсутствии доступа, HTTP 404 при отсутствии
-            связанных данных или HTTP 409, если карт недоступен или занят.
+            связанных данных или HTTP 409, если нет свободного карта этой модели.
     """
     await _require_owner_or_admin(actor_id, payload.user_id, users)
     try:
@@ -64,13 +64,13 @@ async def record(
             user_id=payload.user_id,
             hour_id=payload.hour_id,
             day_id=payload.day_id,
-            cart_id=payload.cart_id,
+            cart_model_id=payload.cart_model_id,
         )
     except RecordingConflictError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     if recording is None:
         raise HTTPException(
-            status.HTTP_404_NOT_FOUND, detail="User, day, hour or cart not found"
+            status.HTTP_404_NOT_FOUND, detail="User, day, hour or cart model not found"
         )
     return RecordingResponse.model_validate(recording)
 

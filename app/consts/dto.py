@@ -94,3 +94,21 @@ class RecordingDetails:
     available_hours_id: int
     total_price: int
     is_cancelled: bool
+
+
+@dataclass(frozen=True)
+class BookingSlot:
+    """Дата и время интервала для подбора свободного карта."""
+
+    date: date
+    start_time: time
+    end_time: time
+
+
+@dataclass(frozen=True)
+class AvailableCartModel:
+    """Модель и количество свободных картов на заданный интервал."""
+
+    cart_model_id: int
+    name: str
+    available_count: int

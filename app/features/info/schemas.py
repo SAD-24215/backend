@@ -98,3 +98,17 @@ class UpdateCartModelPayload(AddCartModelPayload):
     """
 
     id: int = Field(gt=0, le=2_147_483_647)
+
+
+class AvailableCartModelResponse(BaseModel):
+    """Доступность модели на выбранный интервал.
+
+    Attributes:
+        cart_model_id: Идентификатор модели.
+        name: Название модели.
+        available_count: Количество свободных картов модели.
+    """
+
+    cart_model_id: int
+    name: str
+    available_count: int
