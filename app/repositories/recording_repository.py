@@ -1,6 +1,6 @@
 """Создание и отмена записей на заезды."""
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.consts.dto import RecordingDetails
@@ -96,7 +96,7 @@ class RecordingRepository:
             return self._details(run)
 
     async def unrecord(self, *, run_id: int, user_id: int) -> RecordingDetails | None:
-        """Помечает запись пользователя отменённой.
+        """Отменяет заезд и удаляет связанные записи RunCart.
 
         Args:
             run_id: Идентификатор заезда.
@@ -113,7 +113,11 @@ class RecordingRepository:
         )
         async with self.session.begin():
             run = (await self.session.scalars(statement)).one_or_none()
-            return self._details(run) if run is not None else None
+            if run is None:
+                return None
+
+            await self.session.execute(delete(RunCart).where(RunCart.run_id == run.id))
+            return self._details(run)
 
     @staticmethod
     def _details(run: Run) -> RecordingDetails:

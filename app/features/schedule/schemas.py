@@ -12,10 +12,12 @@ class HourModel(BaseModel):
     Attributes:
         start_time: Время начала интервала.
         end_time: Время окончания интервала.
+        id: Идентификатор интервала в базе данных.
     """
 
     start_time: time
     end_time: time
+    id: int
 
 
 class DayModel(BaseModel):
@@ -83,13 +85,17 @@ class DayResponse(BaseModel):
     marshall_id: int | None
 
 
-class CreateHourPayload(HourModel):
+class CreateHourPayload(BaseModel):
     """Время интервала и рабочий день для его создания.
 
     Attributes:
+        start_time: Время начала интервала.
+        end_time: Время окончания интервала.
         day_id: Идентификатор рабочего дня.
     """
 
+    start_time: time
+    end_time: time
     day_id: int = Field(gt=0, le=2_147_483_647)
 
     @model_validator(mode="after")
@@ -123,11 +129,9 @@ class HourResponse(HourModel):
     """Интервал с идентификаторами в базе данных.
 
     Attributes:
-        id: Идентификатор интервала.
         day_id: Идентификатор рабочего дня.
     """
 
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
     day_id: int

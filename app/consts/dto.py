@@ -34,10 +34,11 @@ class CartModelInfo:
 
 @dataclass(frozen=True)
 class ScheduleHour:
-    """Начало и конец интервала в расписании."""
+    """Идентификатор, начало и конец интервала в расписании."""
 
     start_time: time
     end_time: time
+    id: int
 
 
 @dataclass(frozen=True)
@@ -70,11 +71,9 @@ class HourDetails(ScheduleHour):
     """Интервал расписания с идентификаторами в базе данных.
 
     Attributes:
-        id: Идентификатор интервала.
         day_id: Идентификатор рабочего дня.
     """
 
-    id: int
     day_id: int
 
 

@@ -39,7 +39,11 @@ class ScheduleRepository:
         """
         statement = (
             select(
-                Day.id, Day.marshall_id, AvailableHours.start_time, AvailableHours.end_time
+                Day.id,
+                Day.marshall_id,
+                AvailableHours.id,
+                AvailableHours.start_time,
+                AvailableHours.end_time,
             )
             .select_from(Day)
             .outerjoin(AvailableHours, AvailableHours.day_id == Day.id)
@@ -52,11 +56,11 @@ class ScheduleRepository:
         if not rows:
             return None
 
-        day_id, marshal_id, _, _ = rows[0]
+        day_id, marshal_id, _, _, _ = rows[0]
         hours = tuple(
-            ScheduleHour(start_time=start_time, end_time=end_time)
-            for _, _, start_time, end_time in rows
-            if start_time is not None and end_time is not None
+            ScheduleHour(start_time=start_time, end_time=end_time, id=hour_id)
+            for _, _, hour_id, start_time, end_time in rows
+            if hour_id is not None
         )
         return ScheduleDay(id=day_id, date=day_date, hours=hours, marshal_id=marshal_id)
 
