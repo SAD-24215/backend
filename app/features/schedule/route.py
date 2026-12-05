@@ -33,14 +33,28 @@ router = APIRouter(tags=["schedule"])
 def get_schedule_repository(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> ScheduleRepository:
-    """Создаёт репозиторий расписания с сессией текущего запроса."""
+    """Создаёт репозиторий расписания.
+
+    Args:
+        session: Сессия текущего запроса.
+
+    Returns:
+        Репозиторий дней и интервалов расписания.
+    """
     return ScheduleRepository(session)
 
 
 def get_schedule_service(
     repository: Annotated[ScheduleRepository, Depends(get_schedule_repository)],
 ) -> ScheduleService:
-    """Создаёт сервис расписания для текущего запроса."""
+    """Создаёт сервис расписания.
+
+    Args:
+        repository: Репозиторий дней и интервалов.
+
+    Returns:
+        Сервис расписания для текущего запроса.
+    """
     return ScheduleService(repository)
 
 
@@ -54,11 +68,8 @@ async def get_week(
         service: Сервис чтения расписания.
 
     Returns:
-        Семь дней с интервалами из базы данных. Для дат без интервалов
-        поле hours содержит пустой список.
-
-    Raises:
-        HTTPException: HTTP 404, если в расписании нет дней на текущую неделю.
+        Записи с понедельника по воскресенье. Даты без записи Day пропускаются,
+        а у записей без интервалов поле hours содержит пустой список.
     """
     week = await service.get_week()
 

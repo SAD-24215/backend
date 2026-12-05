@@ -199,17 +199,26 @@
 <li class="toctree-l3"><a class="reference internal" href="user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -404,12 +413,46 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="cart_repository.html">Репозиторий картов</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository"><code class="docutils literal notranslate"><span class="pre">CartRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.get_booking_slot"><code class="docutils literal notranslate"><span class="pre">CartRepository.get_booking_slot()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.get_available_models"><code class="docutils literal notranslate"><span class="pre">CartRepository.get_available_models()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.lock_available_cart_id"><code class="docutils literal notranslate"><span class="pre">CartRepository.lock_available_cart_id()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.add_cart"><code class="docutils literal notranslate"><span class="pre">CartRepository.add_cart()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.delete_cart"><code class="docutils literal notranslate"><span class="pre">CartRepository.delete_cart()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.update_cart"><code class="docutils literal notranslate"><span class="pre">CartRepository.update_cart()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.add_cart_model"><code class="docutils literal notranslate"><span class="pre">CartRepository.add_cart_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.delete_cart_model"><code class="docutils literal notranslate"><span class="pre">CartRepository.delete_cart_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_repository.html#app.repositories.cart_repository.CartRepository.update_cart_model"><code class="docutils literal notranslate"><span class="pre">CartRepository.update_cart_model()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="schedule_repository.html">Репозиторий расписания</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.get_day"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.get_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.get_day_by_id"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.get_day_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.add_day"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.add_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.update_day"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.update_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.delete_day"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.delete_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.get_hour"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.get_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.create_hour"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.create_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.update_hour"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.update_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_repository.html#app.repositories.schedule_repository.ScheduleRepository.delete_hour"><code class="docutils literal notranslate"><span class="pre">ScheduleRepository.delete_hour()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="marshal_repository.html">Репозиторий маршалов</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="marshal_repository.html#app.repositories.marshal_repository.MarshalRepository"><code class="docutils literal notranslate"><span class="pre">MarshalRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="marshal_repository.html#app.repositories.marshal_repository.MarshalRepository.get_all_marshals"><code class="docutils literal notranslate"><span class="pre">MarshalRepository.get_all_marshals()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="marshal_repository.html#app.repositories.marshal_repository.MarshalRepository.set_marshall_on_day"><code class="docutils literal notranslate"><span class="pre">MarshalRepository.set_marshall_on_day()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="recording_repository.html">Репозиторий записей на заезд</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="recording_repository.html#app.repositories.recording_repository.RecordingRepository"><code class="docutils literal notranslate"><span class="pre">RecordingRepository</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="recording_repository.html#app.repositories.recording_repository.RecordingRepository.record"><code class="docutils literal notranslate"><span class="pre">RecordingRepository.record()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="recording_repository.html#app.repositories.recording_repository.RecordingRepository.unrecord"><code class="docutils literal notranslate"><span class="pre">RecordingRepository.unrecord()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -442,12 +485,45 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="cart_service.html">Сервис картов</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService"><code class="docutils literal notranslate"><span class="pre">CartService</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService.get_available_models"><code class="docutils literal notranslate"><span class="pre">CartService.get_available_models()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService.add_cart"><code class="docutils literal notranslate"><span class="pre">CartService.add_cart()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService.delete_cart"><code class="docutils literal notranslate"><span class="pre">CartService.delete_cart()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService.update_cart"><code class="docutils literal notranslate"><span class="pre">CartService.update_cart()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService.add_cart_model"><code class="docutils literal notranslate"><span class="pre">CartService.add_cart_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService.delete_cart_model"><code class="docutils literal notranslate"><span class="pre">CartService.delete_cart_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService.update_cart_model"><code class="docutils literal notranslate"><span class="pre">CartService.update_cart_model()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="schedule_service.html">Сервис расписания</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService"><code class="docutils literal notranslate"><span class="pre">ScheduleService</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.get_week"><code class="docutils literal notranslate"><span class="pre">ScheduleService.get_week()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.get_day_by_id"><code class="docutils literal notranslate"><span class="pre">ScheduleService.get_day_by_id()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.add_day"><code class="docutils literal notranslate"><span class="pre">ScheduleService.add_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.update_day"><code class="docutils literal notranslate"><span class="pre">ScheduleService.update_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.delete_day"><code class="docutils literal notranslate"><span class="pre">ScheduleService.delete_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.get_hour"><code class="docutils literal notranslate"><span class="pre">ScheduleService.get_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.create_hour"><code class="docutils literal notranslate"><span class="pre">ScheduleService.create_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.update_hour"><code class="docutils literal notranslate"><span class="pre">ScheduleService.update_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule_service.html#app.services.schedule_service.ScheduleService.delete_hour"><code class="docutils literal notranslate"><span class="pre">ScheduleService.delete_hour()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="marshal_service.html">Сервис маршалов</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="marshal_service.html#app.services.marshal_service.MarshalService"><code class="docutils literal notranslate"><span class="pre">MarshalService</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="marshal_service.html#app.services.marshal_service.MarshalService.get_all_marshals"><code class="docutils literal notranslate"><span class="pre">MarshalService.get_all_marshals()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="marshal_service.html#app.services.marshal_service.MarshalService.set_marshall_on_day"><code class="docutils literal notranslate"><span class="pre">MarshalService.set_marshall_on_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="marshal_service.html#app.services.marshal_service.MarshalService.remove_marshall_from_day"><code class="docutils literal notranslate"><span class="pre">MarshalService.remove_marshall_from_day()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="recording_service.html">Сервис записей на заезд</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="recording_service.html#app.services.recording_service.RecordingService"><code class="docutils literal notranslate"><span class="pre">RecordingService</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="recording_service.html#app.services.recording_service.RecordingService.record"><code class="docutils literal notranslate"><span class="pre">RecordingService.record()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="recording_service.html#app.services.recording_service.RecordingService.unrecord"><code class="docutils literal notranslate"><span class="pre">RecordingService.unrecord()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -488,6 +564,7 @@
 <li class="toctree-l2"><a class="reference internal" href="info.html">API картинг-центра</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="info.html#id1">Данные центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info.html#id2">Карты и модели</a></li>
+<li class="toctree-l3"><a class="reference internal" href="info.html#id3">Свободные карты</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info.html#module-app.features.info.route">Эндпоинты</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.route.get_info"><code class="docutils literal notranslate"><span class="pre">get_info()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.route.update_info"><code class="docutils literal notranslate"><span class="pre">update_info()</span></code></a></li>
@@ -497,6 +574,7 @@
 <li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.route.add_cart_model"><code class="docutils literal notranslate"><span class="pre">add_cart_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.route.delete_cart_model"><code class="docutils literal notranslate"><span class="pre">delete_cart_model()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.route.update_cart_model"><code class="docutils literal notranslate"><span class="pre">update_cart_model()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.route.get_available_carts"><code class="docutils literal notranslate"><span class="pre">get_available_carts()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="info.html#module-app.features.info.schemas">Схемы запросов и ответов</a><ul>
@@ -508,6 +586,64 @@
 <li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.schemas.UpdateCartPayload"><code class="docutils literal notranslate"><span class="pre">UpdateCartPayload</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.schemas.AddCartModelPayload"><code class="docutils literal notranslate"><span class="pre">AddCartModelPayload</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.schemas.UpdateCartModelPayload"><code class="docutils literal notranslate"><span class="pre">UpdateCartModelPayload</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="info.html#app.features.info.schemas.AvailableCartModelResponse"><code class="docutils literal notranslate"><span class="pre">AvailableCartModelResponse</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="schedule.html">API расписания</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html#id1">Текущая неделя</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html#id2">Управление расписанием</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html#module-app.features.schedule.route">Эндпоинты</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.get_week"><code class="docutils literal notranslate"><span class="pre">get_week()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.get_day"><code class="docutils literal notranslate"><span class="pre">get_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.add_day"><code class="docutils literal notranslate"><span class="pre">add_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.update_day"><code class="docutils literal notranslate"><span class="pre">update_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.delete_day"><code class="docutils literal notranslate"><span class="pre">delete_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.get_hour"><code class="docutils literal notranslate"><span class="pre">get_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.create_hour"><code class="docutils literal notranslate"><span class="pre">create_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.update_hour"><code class="docutils literal notranslate"><span class="pre">update_hour()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.route.delete_hour"><code class="docutils literal notranslate"><span class="pre">delete_hour()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html#module-app.features.schedule.schemas">Схемы запросов и ответов</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.HourModel"><code class="docutils literal notranslate"><span class="pre">HourModel</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.DayModel"><code class="docutils literal notranslate"><span class="pre">DayModel</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.WeekResponse"><code class="docutils literal notranslate"><span class="pre">WeekResponse</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.AddDayPayload"><code class="docutils literal notranslate"><span class="pre">AddDayPayload</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.UpdateDayPayload"><code class="docutils literal notranslate"><span class="pre">UpdateDayPayload</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.DayResponse"><code class="docutils literal notranslate"><span class="pre">DayResponse</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.CreateHourPayload"><code class="docutils literal notranslate"><span class="pre">CreateHourPayload</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.UpdateHourPayload"><code class="docutils literal notranslate"><span class="pre">UpdateHourPayload</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="schedule.html#app.features.schedule.schemas.HourResponse"><code class="docutils literal notranslate"><span class="pre">HourResponse</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="marshal.html">API маршалов</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="marshal.html#module-app.features.marshal.route">Эндпоинты</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="marshal.html#app.features.marshal.route.get_all_marshals"><code class="docutils literal notranslate"><span class="pre">get_all_marshals()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="marshal.html#app.features.marshal.route.set_marshall_on_day"><code class="docutils literal notranslate"><span class="pre">set_marshall_on_day()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="marshal.html#app.features.marshal.route.remove_marshall_from_day"><code class="docutils literal notranslate"><span class="pre">remove_marshall_from_day()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="marshal.html#module-app.features.marshal.schemas">Схемы запросов и ответов</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="marshal.html#app.features.marshal.schemas.MarshalResponse"><code class="docutils literal notranslate"><span class="pre">MarshalResponse</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="marshal.html#app.features.marshal.schemas.SetMarshallPayload"><code class="docutils literal notranslate"><span class="pre">SetMarshallPayload</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="recording.html">API записи на заезд</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="recording.html#module-app.features.recording.route">Эндпоинты</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="recording.html#app.features.recording.route.record"><code class="docutils literal notranslate"><span class="pre">record()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="recording.html#app.features.recording.route.unrecord"><code class="docutils literal notranslate"><span class="pre">unrecord()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="recording.html#module-app.features.recording.schemas">Схемы запросов и ответов</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="recording.html#app.features.recording.schemas.RecordPayload"><code class="docutils literal notranslate"><span class="pre">RecordPayload</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="recording.html#app.features.recording.schemas.UnrecordQuery"><code class="docutils literal notranslate"><span class="pre">UnrecordQuery</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="recording.html#app.features.recording.schemas.RecordingResponse"><code class="docutils literal notranslate"><span class="pre">RecordingResponse</span></code></a></li>
 </ul>
 </li>
 </ul>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Алфавитный указатель" href="genindex.html"><link rel="search" title="Поиск" href="search.html"><link rel="prev" title="API пользователей" href="user.html">
+<link rel="index" title="Алфавитный указатель" href="genindex.html"><link rel="search" title="Поиск" href="search.html"><link rel="next" title="API расписания" href="schedule.html"><link rel="prev" title="API пользователей" href="user.html">
 
     <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
         <title>API картинг-центра - документация Carting Docs</title>
@@ -199,17 +199,26 @@
 <li class="toctree-l3"><a class="reference internal" href="user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current has-children"><a class="reference internal" href="features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="user.html">API пользователей</a></li>
 <li class="toctree-l3 current current-page"><a class="current reference internal" href="#">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -285,8 +294,17 @@
 центра с обновлённым прайс-листом. Успешное удаление возвращает <code class="docutils literal notranslate"><span class="pre">204</span></code> без тела.
 Если нужный карт, модель или запись о центре отсутствуют, API возвращает <code class="docutils literal notranslate"><span class="pre">404</span></code>.</p>
 </section>
+<section id="id3">
+<h2>Свободные карты<a class="headerlink" href="#id3" title="Ссылка на этот заголовок">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/carts/available?day_id=7&amp;hour_id=12</span></code> доступен без токена.
+Для каждой модели он возвращает <code class="docutils literal notranslate"><span class="pre">cart_model_id</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code> и
+<code class="docutils literal notranslate"><span class="pre">available_count</span></code>, включая модели с нулём свободных картов.
+Учитываются карты с <code class="docutils literal notranslate"><span class="pre">is_available:</span> <span class="pre">true</span></code> без пересекающегося
+неотменённого заезда. Если интервал не относится к указанному дню,
+ответ имеет статус <code class="docutils literal notranslate"><span class="pre">404</span></code>.</p>
+</section>
 <section id="module-app.features.info.route">
-<span id="id3"></span><h2>Эндпоинты<a class="headerlink" href="#module-app.features.info.route" title="Ссылка на этот заголовок">¶</a></h2>
+<span id="id4"></span><h2>Эндпоинты<a class="headerlink" href="#module-app.features.info.route" title="Ссылка на этот заголовок">¶</a></h2>
 <p>Данные картинг-центра, управление картами и их моделями.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="app.features.info.route.get_info">
@@ -454,9 +472,30 @@
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="app.features.info.route.get_available_carts">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.features.info.route.</span></span><span class="sig-name descname"><span class="pre">get_available_carts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">day_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Query</span><span class="p"><span class="pre">(</span></span><span class="pre">PydanticUndefined</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hour_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Query</span><span class="p"><span class="pre">(</span></span><span class="pre">PydanticUndefined</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="cart_service.html#app.services.cart_service.CartService" title="app.services.cart_service.CartService"><span class="pre">CartService</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Depends</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">dependency</span></span><span class="o"><span class="pre">=</span></span><span class="pre">get_cart_service</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">use_cache</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">scope</span></span><span class="o"><span class="pre">=</span></span><span class="pre">None</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#app.features.info.schemas.AvailableCartModelResponse" title="app.features.info.schemas.AvailableCartModelResponse"><span class="pre">AvailableCartModelResponse</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/app/features/info/route.html#get_available_carts"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.features.info.route.get_available_carts" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Возвращает количество свободных картов каждой модели.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>day_id</strong> – Идентификатор рабочего дня.</p></li>
+<li><p><strong>hour_id</strong> – Идентификатор интервала.</p></li>
+<li><p><strong>service</strong> – Сервис картов.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Все модели и число свободных картов каждой модели на этот интервал.</p>
+</dd>
+<dt class="field-odd">Исключение<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>HTTPException</strong> – HTTP 404, если интервал не найден у этого дня.</p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="module-app.features.info.schemas">
-<span id="id4"></span><h2>Схемы запросов и ответов<a class="headerlink" href="#module-app.features.info.schemas" title="Ссылка на этот заголовок">¶</a></h2>
+<span id="id5"></span><h2>Схемы запросов и ответов<a class="headerlink" href="#module-app.features.info.schemas" title="Ссылка на этот заголовок">¶</a></h2>
 <p>Схемы API картинг-центра, картов и их моделей.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="app.features.info.schemas.CartModel">
@@ -747,6 +786,51 @@
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="app.features.info.schemas.AvailableCartModelResponse">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.features.info.schemas.</span></span><span class="sig-name descname"><span class="pre">AvailableCartModelResponse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cart_model_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">available_count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/features/info/schemas.html#AvailableCartModelResponse"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.features.info.schemas.AvailableCartModelResponse" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Доступность модели на выбранный интервал.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="app.features.info.schemas.AvailableCartModelResponse.cart_model_id">
+<span class="sig-name descname"><span class="pre">cart_model_id</span></span><a class="headerlink" href="#app.features.info.schemas.AvailableCartModelResponse.cart_model_id" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Идентификатор модели.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="app.features.info.schemas.AvailableCartModelResponse.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#app.features.info.schemas.AvailableCartModelResponse.name" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Название модели.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="app.features.info.schemas.AvailableCartModelResponse.available_count">
+<span class="sig-name descname"><span class="pre">available_count</span></span><a class="headerlink" href="#app.features.info.schemas.AvailableCartModelResponse.available_count" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Количество свободных картов модели.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="app.features.info.schemas.AvailableCartModelResponse.model_config">
+<span class="sig-name descname"><span class="pre">model_config</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{}</span></span><a class="headerlink" href="#app.features.info.schemas.AvailableCartModelResponse.model_config" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 </section>
 
@@ -755,7 +839,15 @@
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="schedule.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">API расписания</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           <a class="prev-page" href="user.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
@@ -800,6 +892,7 @@
 <li><a class="reference internal" href="#">API картинг-центра</a><ul>
 <li><a class="reference internal" href="#id1">Данные центра</a></li>
 <li><a class="reference internal" href="#id2">Карты и модели</a></li>
+<li><a class="reference internal" href="#id3">Свободные карты</a></li>
 <li><a class="reference internal" href="#module-app.features.info.route">Эндпоинты</a><ul>
 <li><a class="reference internal" href="#app.features.info.route.get_info"><code class="docutils literal notranslate"><span class="pre">get_info()</span></code></a></li>
 <li><a class="reference internal" href="#app.features.info.route.update_info"><code class="docutils literal notranslate"><span class="pre">update_info()</span></code></a></li>
@@ -809,6 +902,7 @@
 <li><a class="reference internal" href="#app.features.info.route.add_cart_model"><code class="docutils literal notranslate"><span class="pre">add_cart_model()</span></code></a></li>
 <li><a class="reference internal" href="#app.features.info.route.delete_cart_model"><code class="docutils literal notranslate"><span class="pre">delete_cart_model()</span></code></a></li>
 <li><a class="reference internal" href="#app.features.info.route.update_cart_model"><code class="docutils literal notranslate"><span class="pre">update_cart_model()</span></code></a></li>
+<li><a class="reference internal" href="#app.features.info.route.get_available_carts"><code class="docutils literal notranslate"><span class="pre">get_available_carts()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-app.features.info.schemas">Схемы запросов и ответов</a><ul>
@@ -860,6 +954,13 @@
 <li><a class="reference internal" href="#app.features.info.schemas.UpdateCartModelPayload"><code class="docutils literal notranslate"><span class="pre">UpdateCartModelPayload</span></code></a><ul>
 <li><a class="reference internal" href="#app.features.info.schemas.UpdateCartModelPayload.id"><code class="docutils literal notranslate"><span class="pre">UpdateCartModelPayload.id</span></code></a></li>
 <li><a class="reference internal" href="#app.features.info.schemas.UpdateCartModelPayload.model_config"><code class="docutils literal notranslate"><span class="pre">UpdateCartModelPayload.model_config</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#app.features.info.schemas.AvailableCartModelResponse"><code class="docutils literal notranslate"><span class="pre">AvailableCartModelResponse</span></code></a><ul>
+<li><a class="reference internal" href="#app.features.info.schemas.AvailableCartModelResponse.cart_model_id"><code class="docutils literal notranslate"><span class="pre">AvailableCartModelResponse.cart_model_id</span></code></a></li>
+<li><a class="reference internal" href="#app.features.info.schemas.AvailableCartModelResponse.name"><code class="docutils literal notranslate"><span class="pre">AvailableCartModelResponse.name</span></code></a></li>
+<li><a class="reference internal" href="#app.features.info.schemas.AvailableCartModelResponse.available_count"><code class="docutils literal notranslate"><span class="pre">AvailableCartModelResponse.available_count</span></code></a></li>
+<li><a class="reference internal" href="#app.features.info.schemas.AvailableCartModelResponse.model_config"><code class="docutils literal notranslate"><span class="pre">AvailableCartModelResponse.model_config</span></code></a></li>
 </ul>
 </li>
 </ul>

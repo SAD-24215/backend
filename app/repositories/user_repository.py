@@ -25,6 +25,7 @@ class UserRepository:
     """
 
     def _normalize_email(self, email: str) -> str:
+        """Нормализует email для хранения и поиска."""
         return validate_email(email, check_deliverability=False).normalized
 
     def __init__(self, session: AsyncSession) -> None:
@@ -140,6 +141,19 @@ class UserRepository:
         login: str | None = None,
         password_hash: str | None = None,
     ) -> UserIdentity:
+        """Создаёт аккаунт с системным UUID и указанной ролью.
+
+        Args:
+            role: Имя существующей роли пользователя.
+            login: Email для входа или None для аккаунта без email.
+            password_hash: Хеш пароля или None для аккаунта без пароля.
+
+        Returns:
+            Внутренний ID и системный UUID пользователя.
+
+        Raises:
+            LoginAlreadyExistsError: Email уже занят.
+        """
         email = self._normalize_email(login) if login is not None else None
         role_id = select(Role.id).where(Role.name == role).scalar_subquery()
         statement = (

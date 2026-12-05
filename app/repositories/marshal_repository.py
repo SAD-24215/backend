@@ -19,7 +19,11 @@ class MarshalRepository:
         self.session = session
 
     async def get_all_marshals(self) -> list[int]:
-        """Возвращает ID всех пользователей с ролью marshal."""
+        """Читает список пользователей с ролью marshal.
+
+        Returns:
+            ID маршалов в порядке возрастания.
+        """
         statement = select(User.id).where(User.role.has(Role.name == "marshal")).order_by(User.id)
         return list(await self.session.scalars(statement))
 
@@ -34,6 +38,10 @@ class MarshalRepository:
 
         Returns:
             Обновлённый день или None, если запись отсутствует.
+
+        Raises:
+            DayAlreadyExistsError: У маршала уже есть день на эту дату.
+            InvalidMarshallError: Пользователь отсутствует или не является маршалом.
         """
         return await ScheduleRepository(self.session).update_day(
             day_id, marshall_id=marshall_id

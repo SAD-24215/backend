@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Алфавитный указатель" href="genindex.html"><link rel="search" title="Поиск" href="search.html"><link rel="next" title="Маршруты" href="features.html"><link rel="prev" title="Сервис картинг-центра" href="info_service.html">
+<link rel="index" title="Алфавитный указатель" href="genindex.html"><link rel="search" title="Поиск" href="search.html"><link rel="next" title="Сервис расписания" href="schedule_service.html"><link rel="prev" title="Сервис картинг-центра" href="info_service.html">
 
     <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
         <title>Сервис картов - документация Carting Docs</title>
@@ -199,17 +199,26 @@
 <li class="toctree-l3"><a class="reference internal" href="user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current has-children"><a class="reference internal" href="services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3 current current-page"><a class="current reference internal" href="#">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -251,7 +260,9 @@
           <section id="id1">
 <h1>Сервис картов<a class="headerlink" href="#id1" title="Ссылка на этот заголовок">¶</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">CartService</span></code> передаёт операции создания, обновления и удаления картов
-и моделей в <code class="docutils literal notranslate"><span class="pre">CartRepository</span></code>. Транзакцию открывает вызывающий код.</p>
+и моделей в <code class="docutils literal notranslate"><span class="pre">CartRepository</span></code>. Транзакцию открывает вызывающий код.
+Для расписания сервис возвращает количество свободных картов по моделям
+на выбранный интервал.</p>
 <p id="module-app.services.cart_service">Операции с картами и их моделями.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="app.services.cart_service.CartService">
@@ -262,6 +273,23 @@
 <dd class="field-odd"><p><strong>repository</strong> – Репозиторий картов и моделей.</p>
 </dd>
 </dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.cart_service.CartService.get_available_models">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_available_models</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hour_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">AvailableCartModel</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/app/services/cart_service.html#CartService.get_available_models"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.services.cart_service.CartService.get_available_models" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Читает количество свободных картов по моделям.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>day_id</strong> – Идентификатор рабочего дня.</p></li>
+<li><p><strong>hour_id</strong> – Идентификатор интервала.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Модели со счётчиками или None, если интервал не найден.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="app.services.cart_service.CartService.add_cart">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">add_cart</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cart_model_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_available</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="_modules/app/services/cart_service.html#CartService.add_cart"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.services.cart_service.CartService.add_cart" title="Ссылка на это определение">¶</a></dt>
@@ -383,12 +411,12 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="features.html">
+          <a class="next-page" href="schedule_service.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Маршруты</div>
+                <div class="title">Сервис расписания</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -435,6 +463,7 @@
             <ul>
 <li><a class="reference internal" href="#">Сервис картов</a><ul>
 <li><a class="reference internal" href="#app.services.cart_service.CartService"><code class="docutils literal notranslate"><span class="pre">CartService</span></code></a><ul>
+<li><a class="reference internal" href="#app.services.cart_service.CartService.get_available_models"><code class="docutils literal notranslate"><span class="pre">CartService.get_available_models()</span></code></a></li>
 <li><a class="reference internal" href="#app.services.cart_service.CartService.add_cart"><code class="docutils literal notranslate"><span class="pre">CartService.add_cart()</span></code></a></li>
 <li><a class="reference internal" href="#app.services.cart_service.CartService.delete_cart"><code class="docutils literal notranslate"><span class="pre">CartService.delete_cart()</span></code></a></li>
 <li><a class="reference internal" href="#app.services.cart_service.CartService.update_cart"><code class="docutils literal notranslate"><span class="pre">CartService.update_cart()</span></code></a></li>

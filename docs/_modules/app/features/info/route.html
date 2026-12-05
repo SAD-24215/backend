@@ -198,17 +198,26 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -270,6 +279,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.schemas</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">AddCartModelPayload</span><span class="p">,</span>
     <span class="n">AddCartPayload</span><span class="p">,</span>
+    <span class="n">AvailableCartModelResponse</span><span class="p">,</span>
     <span class="n">CartingPayload</span><span class="p">,</span>
     <span class="n">CartingResponse</span><span class="p">,</span>
     <span class="n">CartModel</span><span class="p">,</span>
@@ -283,34 +293,74 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_info_repository</span><span class="p">(</span>
     <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">AsyncSession</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InfoRepository</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Создаёт репозиторий данных центра с сессией текущего запроса."""</span>
+<span class="w">    </span><span class="sd">"""Создаёт репозиторий данных центра.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        session: Сессия текущего запроса.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Репозиторий данных картинг-центра.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">InfoRepository</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_info_service</span><span class="p">(</span>
     <span class="n">repository</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">InfoRepository</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_info_repository</span><span class="p">)],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InfoService</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Создаёт сервис картинг-центра для текущего запроса."""</span>
+<span class="w">    </span><span class="sd">"""Создаёт сервис картинг-центра.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        repository: Репозиторий данных центра и прайс-листа.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Сервис картинг-центра для текущего запроса.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">InfoService</span><span class="p">(</span><span class="n">repository</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_cart_repository</span><span class="p">(</span>
     <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">AsyncSession</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CartRepository</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Создаёт репозиторий картов с сессией текущего запроса."""</span>
+<span class="w">    </span><span class="sd">"""Создаёт репозиторий картов.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        session: Сессия текущего запроса.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Репозиторий картов и их моделей.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">CartRepository</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_cart_service</span><span class="p">(</span>
     <span class="n">repository</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">CartRepository</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_cart_repository</span><span class="p">)],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CartService</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Создаёт сервис картов для текущего запроса."""</span>
+<span class="w">    </span><span class="sd">"""Создаёт сервис картов.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        repository: Репозиторий картов и их моделей.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Сервис картов для текущего запроса.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">CartService</span><span class="p">(</span><span class="n">repository</span><span class="p">)</span>
 
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_info_response</span><span class="p">(</span>
     <span class="n">info</span><span class="p">:</span> <span class="n">CartCenterInfo</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">service</span><span class="p">:</span> <span class="n">InfoService</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CartingResponse</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Формирует ответ с адресом, правилами и прайс-листом центра.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        info: Данные центра или None, если запись не найдена.</span>
+<span class="sd">        service: Сервис чтения прайс-листа.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Данные центра и прайс-лист.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        HTTPException: HTTP 404, если записи о центре нет.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span>
             <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_404_NOT_FOUND</span><span class="p">,</span>
@@ -625,6 +675,40 @@
                 <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_404_NOT_FOUND</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"Cart model not found"</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="k">await</span> <span class="n">_info_response</span><span class="p">(</span><span class="k">await</span> <span class="n">info_service</span><span class="o">.</span><span class="n">get_info</span><span class="p">(),</span> <span class="n">info_service</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_available_carts">
+<a class="viewcode-back" href="../../../../info.html#app.features.info.route.get_available_carts">[документация]</a>
+<span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+    <span class="s2">"/api/v1/carts/available"</span><span class="p">,</span>
+    <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_200_OK</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_available_carts</span><span class="p">(</span>
+    <span class="n">day_id</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Query</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">2_147_483_647</span><span class="p">)],</span>
+    <span class="n">hour_id</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Query</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">2_147_483_647</span><span class="p">)],</span>
+    <span class="n">service</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">CartService</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_cart_service</span><span class="p">)],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AvailableCartModelResponse</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Возвращает количество свободных картов каждой модели.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        day_id: Идентификатор рабочего дня.</span>
+<span class="sd">        hour_id: Идентификатор интервала.</span>
+<span class="sd">        service: Сервис картов.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Все модели и число свободных картов каждой модели на этот интервал.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        HTTPException: HTTP 404, если интервал не найден у этого дня.</span>
+<span class="sd">    """</span>
+    <span class="n">models</span> <span class="o">=</span> <span class="k">await</span> <span class="n">service</span><span class="o">.</span><span class="n">get_available_models</span><span class="p">(</span><span class="n">day_id</span><span class="o">=</span><span class="n">day_id</span><span class="p">,</span> <span class="n">hour_id</span><span class="o">=</span><span class="n">hour_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">models</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status</span><span class="o">.</span><span class="n">HTTP_404_NOT_FOUND</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"Day or hour not found"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">AvailableCartModelResponse</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">from_attributes</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span>
+    <span class="p">]</span></div>
 
 </pre></div>
         </article>

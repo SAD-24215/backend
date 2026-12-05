@@ -21,7 +21,14 @@ router = APIRouter(tags=["marshal"])
 def get_marshal_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> MarshalService:
-    """Создаёт сервис маршалов для текущего запроса."""
+    """Создаёт сервис маршалов.
+
+    Args:
+        session: Сессия текущего запроса.
+
+    Returns:
+        Сервис списка и назначений маршалов.
+    """
     return MarshalService(MarshalRepository(session))
 
 
@@ -54,7 +61,7 @@ async def get_all_marshals(
         service: Сервис маршалов.
 
     Returns:
-        Идентификаторы маршалов в порядке возрастания.
+        Объекты с ID маршалов в порядке возрастания.
     """
     return [MarshalResponse(id=marshal_id) for marshal_id in await service.get_all_marshals()]
 

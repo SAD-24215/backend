@@ -116,6 +116,14 @@ class CartRepository:
 
     @staticmethod
     def _available_carts(slot: BookingSlot) -> Select[tuple[int, int]]:
+        """Формирует запрос доступных картов без пересекающихся активных заездов.
+
+        Args:
+            slot: Дата и границы интервала.
+
+        Returns:
+            Запрос, возвращающий ID карта и его модели.
+        """
         booked = (
             select(RunCart.id)
             .join(Run, Run.id == RunCart.run_id)

@@ -198,17 +198,26 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -301,14 +310,28 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user_repository</span><span class="p">(</span>
     <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">AsyncSession</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UserRepository</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Создаёт репозиторий пользователей с сессией БД текущего запроса."""</span>
+<span class="w">    </span><span class="sd">"""Создаёт репозиторий пользователей.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        session: Сессия текущего запроса.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Репозиторий пользователей для текущего запроса.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">UserRepository</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_user_service</span><span class="p">(</span>
     <span class="n">repository</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">UserRepository</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_user_repository</span><span class="p">)],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UserService</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Создаёт сервис пользователей с репозиторием текущего запроса."""</span>
+<span class="w">    </span><span class="sd">"""Создаёт сервис пользователей.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        repository: Репозиторий пользователей.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Сервис работы с аккаунтами текущего запроса.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">UserService</span><span class="p">(</span><span class="n">repository</span><span class="p">)</span>
 
 

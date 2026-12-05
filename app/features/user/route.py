@@ -53,14 +53,28 @@ access_bearer = HTTPBearer(auto_error=False, bearerFormat="JWT")
 def get_user_repository(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> UserRepository:
-    """Создаёт репозиторий пользователей с сессией БД текущего запроса."""
+    """Создаёт репозиторий пользователей.
+
+    Args:
+        session: Сессия текущего запроса.
+
+    Returns:
+        Репозиторий пользователей для текущего запроса.
+    """
     return UserRepository(session)
 
 
 def get_user_service(
     repository: Annotated[UserRepository, Depends(get_user_repository)],
 ) -> UserService:
-    """Создаёт сервис пользователей с репозиторием текущего запроса."""
+    """Создаёт сервис пользователей.
+
+    Args:
+        repository: Репозиторий пользователей.
+
+    Returns:
+        Сервис работы с аккаунтами текущего запроса.
+    """
     return UserService(repository)
 
 

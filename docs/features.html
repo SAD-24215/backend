@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Алфавитный указатель" href="genindex.html"><link rel="search" title="Поиск" href="search.html"><link rel="next" title="API пользователей" href="user.html"><link rel="prev" title="Сервис картов" href="cart_service.html">
+<link rel="index" title="Алфавитный указатель" href="genindex.html"><link rel="search" title="Поиск" href="search.html"><link rel="next" title="API пользователей" href="user.html"><link rel="prev" title="Сервис записей на заезд" href="recording_service.html">
 
     <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
         <title>Маршруты - документация Carting Docs</title>
@@ -199,17 +199,26 @@
 <li class="toctree-l3"><a class="reference internal" href="user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current has-children current-page"><a class="current reference internal" href="#">Маршруты</a><input aria-label="Toggle navigation of Маршруты" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -250,15 +259,25 @@
         <article role="main" id="furo-main-content">
           <section id="module-app.features">
 <span id="id1"></span><h1>Маршруты<a class="headerlink" href="#module-app.features" title="Ссылка на этот заголовок">¶</a></h1>
+<p>Автоматическое подключение маршрутов приложения.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="app.features.auto_register_routers">
 <span class="sig-prename descclassname"><span class="pre">app.features.</span></span><span class="sig-name descname"><span class="pre">auto_register_routers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">app</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">FastAPI</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/features.html#auto_register_routers"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.features.auto_register_routers" title="Ссылка на это определение">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Подключает роутеры из модулей route пакетов в app.features.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>app</strong> – Приложение FastAPI, к которому добавляются маршруты.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="user.html">API пользователей</a></li>
 <li class="toctree-l1"><a class="reference internal" href="info.html">API картинг-центра</a></li>
+<li class="toctree-l1"><a class="reference internal" href="schedule.html">API расписания</a></li>
+<li class="toctree-l1"><a class="reference internal" href="marshal.html">API маршалов</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recording.html">API записи на заезд</a></li>
 </ul>
 </div>
 </section>
@@ -277,14 +296,14 @@
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="cart_service.html">
+          <a class="prev-page" href="recording_service.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Сервис картов</div>
+                <div class="title">Сервис записей на заезд</div>
                 
               </div>
             </a>

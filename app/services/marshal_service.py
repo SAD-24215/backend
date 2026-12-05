@@ -15,7 +15,11 @@ class MarshalService:
         self.repository = repository
 
     async def get_all_marshals(self) -> list[int]:
-        """Возвращает ID всех маршалов."""
+        """Получает список маршалов.
+
+        Returns:
+            ID маршалов в порядке возрастания.
+        """
         return await self.repository.get_all_marshals()
 
     async def set_marshall_on_day(
@@ -29,6 +33,10 @@ class MarshalService:
 
         Returns:
             Обновлённый день или None, если запись отсутствует.
+
+        Raises:
+            DayAlreadyExistsError: У маршала уже есть день на эту дату.
+            InvalidMarshallError: Пользователь отсутствует или не является маршалом.
         """
         return await self.repository.set_marshall_on_day(day_id, marshall_id)
 

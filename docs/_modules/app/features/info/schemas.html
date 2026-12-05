@@ -198,17 +198,26 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../../features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -369,6 +378,23 @@
 <span class="sd">    """</span>
 
     <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">2_147_483_647</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="AvailableCartModelResponse">
+<a class="viewcode-back" href="../../../../info.html#app.features.info.schemas.AvailableCartModelResponse">[документация]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AvailableCartModelResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Доступность модели на выбранный интервал.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        cart_model_id: Идентификатор модели.</span>
+<span class="sd">        name: Название модели.</span>
+<span class="sd">        available_count: Количество свободных картов модели.</span>
+<span class="sd">    """</span>
+
+    <span class="n">cart_model_id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">available_count</span><span class="p">:</span> <span class="nb">int</span></div>
 
 </pre></div>
         </article>

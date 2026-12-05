@@ -9,6 +9,9 @@
 ``CartModelNotFoundError``. Удаление карта, связанного с заездом, даёт
 ``CartInUseError``, удаление модели с картами — ``CartModelInUseError``.
 
+При подсчёте и подборе используются одинаковые правила доступности.
+Подбор для записи блокирует карты модели до окончания транзакции.
+
 .. automodule:: app.repositories.cart_repository
    :members:
    :member-order: bysource

@@ -37,11 +37,21 @@ API картинг-центра
 центра с обновлённым прайс-листом. Успешное удаление возвращает ``204`` без тела.
 Если нужный карт, модель или запись о центре отсутствуют, API возвращает ``404``.
 
+Свободные карты
+---------------
+
+``GET /api/v1/carts/available?day_id=7&hour_id=12`` доступен без токена.
+Для каждой модели он возвращает ``cart_model_id``, ``name`` и
+``available_count``, включая модели с нулём свободных картов.
+Учитываются карты с ``is_available: true`` без пересекающегося
+неотменённого заезда. Если интервал не относится к указанному дню,
+ответ имеет статус ``404``.
+
 Эндпоинты
 ---------
 
 .. automodule:: app.features.info.route
-   :members: get_info, update_info, add_cart, update_cart, delete_cart, add_cart_model, update_cart_model, delete_cart_model
+   :members: get_info, update_info, add_cart, update_cart, delete_cart, add_cart_model, update_cart_model, delete_cart_model, get_available_carts
    :member-order: bysource
 
 Схемы запросов и ответов

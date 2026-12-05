@@ -97,6 +97,7 @@ class RecordingRepository:
 
     @staticmethod
     def _details(run: Run) -> RecordingDetails:
+        """Преобразует поля заезда в DTO для выдачи из репозитория."""
         return RecordingDetails(
             id=run.id,
             customer_id=run.customer_id,

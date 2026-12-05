@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Алфавитный указатель" href="genindex.html"><link rel="search" title="Поиск" href="search.html"><link rel="next" title="Сервисы" href="services.html"><link rel="prev" title="Репозиторий картинг-центра" href="info_repository.html">
+<link rel="index" title="Алфавитный указатель" href="genindex.html"><link rel="search" title="Поиск" href="search.html"><link rel="next" title="Репозиторий расписания" href="schedule_repository.html"><link rel="prev" title="Репозиторий картинг-центра" href="info_repository.html">
 
     <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
         <title>Репозиторий картов - документация Carting Docs</title>
@@ -199,17 +199,26 @@
 <li class="toctree-l3"><a class="reference internal" href="user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3 current current-page"><a class="current reference internal" href="#">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -256,7 +265,9 @@
 <p>При ссылке на отсутствующую модель репозиторий поднимает
 <code class="docutils literal notranslate"><span class="pre">CartModelNotFoundError</span></code>. Удаление карта, связанного с заездом, даёт
 <code class="docutils literal notranslate"><span class="pre">CartInUseError</span></code>, удаление модели с картами — <code class="docutils literal notranslate"><span class="pre">CartModelInUseError</span></code>.</p>
-<p id="module-app.repositories.cart_repository">Создание, обновление и удаление картов и их моделей.</p>
+<p>При подсчёте и подборе используются одинаковые правила доступности.
+Подбор для записи блокирует карты модели до окончания транзакции.</p>
+<p id="module-app.repositories.cart_repository">Операции с картами, моделями и их доступностью.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="app.repositories.cart_repository.CartRepository">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.repositories.cart_repository.</span></span><span class="sig-name descname"><span class="pre">CartRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">AsyncSession</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/repositories/cart_repository.html#CartRepository"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.repositories.cart_repository.CartRepository" title="Ссылка на это определение">¶</a></dt>
@@ -266,6 +277,58 @@
 <dd class="field-odd"><p><strong>session</strong> – Асинхронная сессия SQLAlchemy для текущего запроса.</p>
 </dd>
 </dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.repositories.cart_repository.CartRepository.get_booking_slot">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_booking_slot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hour_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lock</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">BookingSlot</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/app/repositories/cart_repository.html#CartRepository.get_booking_slot"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.repositories.cart_repository.CartRepository.get_booking_slot" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Получает интервал указанного дня.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>day_id</strong> – Идентификатор рабочего дня.</p></li>
+<li><p><strong>hour_id</strong> – Идентификатор интервала.</p></li>
+<li><p><strong>lock</strong> – Защищает дату и интервал от изменения до конца транзакции.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Дата и время интервала или None, если он не относится к этому дню.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.repositories.cart_repository.CartRepository.get_available_models">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_available_models</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hour_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">AvailableCartModel</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/app/repositories/cart_repository.html#CartRepository.get_available_models"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.repositories.cart_repository.CartRepository.get_available_models" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Считает свободные карты по моделям.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>day_id</strong> – Идентификатор рабочего дня.</p></li>
+<li><p><strong>hour_id</strong> – Идентификатор интервала.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Модели с количеством свободных картов или None, если интервал не найден.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.repositories.cart_repository.CartRepository.lock_available_cart_id">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lock_available_cart_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cart_model_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slot</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BookingSlot</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/app/repositories/cart_repository.html#CartRepository.lock_available_cart_id"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.repositories.cart_repository.CartRepository.lock_available_cart_id" title="Ссылка на это определение">¶</a></dt>
+<dd><p>Выбирает свободный карт под блокировкой в текущей транзакции.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cart_model_id</strong> – Идентификатор нужной модели.</p></li>
+<li><p><strong>slot</strong> – Дата и время записи.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>ID выбранного карта или None, если свободных картов нет.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="app.repositories.cart_repository.CartRepository.add_cart">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">add_cart</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cart_model_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_available</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="_modules/app/repositories/cart_repository.html#CartRepository.add_cart"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#app.repositories.cart_repository.CartRepository.add_cart" title="Ссылка на это определение">¶</a></dt>
@@ -387,12 +450,12 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="services.html">
+          <a class="next-page" href="schedule_repository.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Сервисы</div>
+                <div class="title">Репозиторий расписания</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -439,6 +502,9 @@
             <ul>
 <li><a class="reference internal" href="#">Репозиторий картов</a><ul>
 <li><a class="reference internal" href="#app.repositories.cart_repository.CartRepository"><code class="docutils literal notranslate"><span class="pre">CartRepository</span></code></a><ul>
+<li><a class="reference internal" href="#app.repositories.cart_repository.CartRepository.get_booking_slot"><code class="docutils literal notranslate"><span class="pre">CartRepository.get_booking_slot()</span></code></a></li>
+<li><a class="reference internal" href="#app.repositories.cart_repository.CartRepository.get_available_models"><code class="docutils literal notranslate"><span class="pre">CartRepository.get_available_models()</span></code></a></li>
+<li><a class="reference internal" href="#app.repositories.cart_repository.CartRepository.lock_available_cart_id"><code class="docutils literal notranslate"><span class="pre">CartRepository.lock_available_cart_id()</span></code></a></li>
 <li><a class="reference internal" href="#app.repositories.cart_repository.CartRepository.add_cart"><code class="docutils literal notranslate"><span class="pre">CartRepository.add_cart()</span></code></a></li>
 <li><a class="reference internal" href="#app.repositories.cart_repository.CartRepository.delete_cart"><code class="docutils literal notranslate"><span class="pre">CartRepository.delete_cart()</span></code></a></li>
 <li><a class="reference internal" href="#app.repositories.cart_repository.CartRepository.update_cart"><code class="docutils literal notranslate"><span class="pre">CartRepository.update_cart()</span></code></a></li>

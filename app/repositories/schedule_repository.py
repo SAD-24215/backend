@@ -35,7 +35,9 @@ class ScheduleRepository:
             day_date: Дата рабочего дня.
 
         Returns:
-            День с уникальными интервалами или None, если даты нет в расписании.
+            День с отсортированными интервалами или None, если даты нет.
+            При нескольких записях на одну дату ID дня и маршала берутся
+            из первой строки результата, а интервалы собираются со всех записей.
         """
         statement = (
             select(
@@ -156,6 +158,20 @@ class ScheduleRepository:
     async def _save_day(
         self, day: Day, *, day_date: date, marshall_id: int | None
     ) -> DayDetails:
+        """Сохраняет дату и назначение в открытой транзакции.
+
+        Args:
+            day: Новая или существующая запись дня.
+            day_date: Дата рабочего дня.
+            marshall_id: ID маршала или None для дня без назначения.
+
+        Returns:
+            Сохранённые поля дня.
+
+        Raises:
+            DayAlreadyExistsError: У маршала уже есть день на эту дату.
+            InvalidMarshallError: Пользователь отсутствует или не является маршалом.
+        """
         if marshall_id is not None:
             statement = (
                 select(User.id)
@@ -281,6 +297,21 @@ class ScheduleRepository:
     async def _save_hour(
         self, hour: AvailableHours, *, day_id: int, start_time: time, end_time: time
     ) -> HourDetails:
+        """Сохраняет интервал в открытой транзакции.
+
+        Args:
+            hour: Новая или существующая запись интервала.
+            day_id: Идентификатор рабочего дня.
+            start_time: Начало интервала.
+            end_time: Конец интервала.
+
+        Returns:
+            Сохранённые поля интервала.
+
+        Raises:
+            DayNotFoundError: Рабочий день отсутствует.
+            HourAlreadyExistsError: Такой интервал уже есть у рабочего дня.
+        """
         hour.day_id = day_id
         hour.start_time = start_time
         hour.end_time = end_time
@@ -298,6 +329,7 @@ class ScheduleRepository:
 
     @staticmethod
     def _hour_details(hour: AvailableHours) -> HourDetails:
+        """Преобразует интервал БД в DTO для выдачи из репозитория."""
         return HourDetails(
             id=hour.id,
             day_id=hour.day_id,

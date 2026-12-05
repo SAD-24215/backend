@@ -198,17 +198,26 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -246,18 +255,19 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Исходный код app.repositories.cart_repository</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Создание, обновление и удаление картов и их моделей."""</span>
+<span></span><span class="sd">"""Операции с картами, моделями и их доступностью."""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">delete</span><span class="p">,</span> <span class="n">insert</span><span class="p">,</span> <span class="n">update</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Select</span><span class="p">,</span> <span class="n">delete</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">insert</span><span class="p">,</span> <span class="n">select</span><span class="p">,</span> <span class="n">update</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.exc</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegrityError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.ext.asyncio</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncSession</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.consts.dto</span><span class="w"> </span><span class="kn">import</span> <span class="n">AvailableCartModel</span><span class="p">,</span> <span class="n">BookingSlot</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">app.consts.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">CartInUseError</span><span class="p">,</span>
     <span class="n">CartModelInUseError</span><span class="p">,</span>
     <span class="n">CartModelNotFoundError</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">app.db.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cart</span><span class="p">,</span> <span class="n">CartModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.db.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">AvailableHours</span><span class="p">,</span> <span class="n">Cart</span><span class="p">,</span> <span class="n">CartModel</span><span class="p">,</span> <span class="n">Day</span><span class="p">,</span> <span class="n">Run</span><span class="p">,</span> <span class="n">RunCart</span>
 
 
 <div class="viewcode-block" id="CartRepository">
@@ -271,6 +281,135 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">AsyncSession</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">session</span> <span class="o">=</span> <span class="n">session</span>
+
+<div class="viewcode-block" id="CartRepository.get_booking_slot">
+<a class="viewcode-back" href="../../../cart_repository.html#app.repositories.cart_repository.CartRepository.get_booking_slot">[документация]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_booking_slot</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">day_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">hour_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">lock</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BookingSlot</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Получает интервал указанного дня.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            day_id: Идентификатор рабочего дня.</span>
+<span class="sd">            hour_id: Идентификатор интервала.</span>
+<span class="sd">            lock: Защищает дату и интервал от изменения до конца транзакции.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Дата и время интервала или None, если он не относится к этому дню.</span>
+<span class="sd">        """</span>
+        <span class="n">statement</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">select</span><span class="p">(</span><span class="n">Day</span><span class="o">.</span><span class="n">date</span><span class="p">,</span> <span class="n">AvailableHours</span><span class="o">.</span><span class="n">start_time</span><span class="p">,</span> <span class="n">AvailableHours</span><span class="o">.</span><span class="n">end_time</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">select_from</span><span class="p">(</span><span class="n">AvailableHours</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Day</span><span class="p">,</span> <span class="n">Day</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">AvailableHours</span><span class="o">.</span><span class="n">day_id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">AvailableHours</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">hour_id</span><span class="p">,</span> <span class="n">Day</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">day_id</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">lock</span><span class="p">:</span>
+            <span class="n">statement</span> <span class="o">=</span> <span class="n">statement</span><span class="o">.</span><span class="n">with_for_update</span><span class="p">(</span><span class="n">read</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="p">(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">statement</span><span class="p">))</span><span class="o">.</span><span class="n">one_or_none</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">BookingSlot</span><span class="p">(</span><span class="n">date</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">date</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">start_time</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">end_time</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="CartRepository.get_available_models">
+<a class="viewcode-back" href="../../../cart_repository.html#app.repositories.cart_repository.CartRepository.get_available_models">[документация]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_available_models</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">day_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">hour_id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AvailableCartModel</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Считает свободные карты по моделям.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            day_id: Идентификатор рабочего дня.</span>
+<span class="sd">            hour_id: Идентификатор интервала.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Модели с количеством свободных картов или None, если интервал не найден.</span>
+<span class="sd">        """</span>
+        <span class="n">slot</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_booking_slot</span><span class="p">(</span><span class="n">day_id</span><span class="o">=</span><span class="n">day_id</span><span class="p">,</span> <span class="n">hour_id</span><span class="o">=</span><span class="n">hour_id</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">slot</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="n">available_carts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_available_carts</span><span class="p">(</span><span class="n">slot</span><span class="p">)</span><span class="o">.</span><span class="n">subquery</span><span class="p">()</span>
+        <span class="n">statement</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">select</span><span class="p">(</span>
+                <span class="n">CartModel</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                <span class="n">CartModel</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
+                <span class="n">func</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">available_carts</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="s2">"available_count"</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="o">.</span><span class="n">outerjoin</span><span class="p">(</span><span class="n">available_carts</span><span class="p">,</span> <span class="n">available_carts</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">cart_model_id</span> <span class="o">==</span> <span class="n">CartModel</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="n">CartModel</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">CartModel</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="n">CartModel</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">statement</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">AvailableCartModel</span><span class="p">(</span>
+                <span class="n">cart_model_id</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">available_count</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">available_count</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span>
+        <span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="CartRepository.lock_available_cart_id">
+<a class="viewcode-back" href="../../../cart_repository.html#app.repositories.cart_repository.CartRepository.lock_available_cart_id">[документация]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">lock_available_cart_id</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">cart_model_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">slot</span><span class="p">:</span> <span class="n">BookingSlot</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Выбирает свободный карт под блокировкой в текущей транзакции.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            cart_model_id: Идентификатор нужной модели.</span>
+<span class="sd">            slot: Дата и время записи.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            ID выбранного карта или None, если свободных картов нет.</span>
+<span class="sd">        """</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">select</span><span class="p">(</span><span class="n">Cart</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">Cart</span><span class="o">.</span><span class="n">cart_model_id</span> <span class="o">==</span> <span class="n">cart_model_id</span><span class="p">,</span> <span class="n">Cart</span><span class="o">.</span><span class="n">is_available</span><span class="o">.</span><span class="n">is_</span><span class="p">(</span><span class="kc">True</span><span class="p">))</span>
+            <span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="n">Cart</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">with_for_update</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="n">cart_ids</span> <span class="o">=</span> <span class="p">(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">scalars</span><span class="p">(</span><span class="n">candidates</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">cart_ids</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="n">statement</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_available_carts</span><span class="p">(</span><span class="n">slot</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">Cart</span><span class="o">.</span><span class="n">id</span><span class="o">.</span><span class="n">in_</span><span class="p">(</span><span class="n">cart_ids</span><span class="p">))</span>
+            <span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="n">Cart</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">limit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span><span class="n">statement</span><span class="p">)</span></div>
+
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_available_carts</span><span class="p">(</span><span class="n">slot</span><span class="p">:</span> <span class="n">BookingSlot</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Select</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Формирует запрос доступных картов без пересекающихся активных заездов.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            slot: Дата и границы интервала.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Запрос, возвращающий ID карта и его модели.</span>
+<span class="sd">        """</span>
+        <span class="n">booked</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">select</span><span class="p">(</span><span class="n">RunCart</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Run</span><span class="p">,</span> <span class="n">Run</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">RunCart</span><span class="o">.</span><span class="n">run_id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">AvailableHours</span><span class="p">,</span> <span class="n">AvailableHours</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">Run</span><span class="o">.</span><span class="n">available_hours_id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">Day</span><span class="p">,</span> <span class="n">Day</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">AvailableHours</span><span class="o">.</span><span class="n">day_id</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">where</span><span class="p">(</span>
+                <span class="n">RunCart</span><span class="o">.</span><span class="n">cart_id</span> <span class="o">==</span> <span class="n">Cart</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                <span class="n">Run</span><span class="o">.</span><span class="n">is_cancelled</span><span class="o">.</span><span class="n">is_</span><span class="p">(</span><span class="kc">False</span><span class="p">),</span>
+                <span class="n">Day</span><span class="o">.</span><span class="n">date</span> <span class="o">==</span> <span class="n">slot</span><span class="o">.</span><span class="n">date</span><span class="p">,</span>
+                <span class="n">AvailableHours</span><span class="o">.</span><span class="n">start_time</span> <span class="o">&lt;</span> <span class="n">slot</span><span class="o">.</span><span class="n">end_time</span><span class="p">,</span>
+                <span class="n">AvailableHours</span><span class="o">.</span><span class="n">end_time</span> <span class="o">&gt;</span> <span class="n">slot</span><span class="o">.</span><span class="n">start_time</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="o">.</span><span class="n">correlate</span><span class="p">(</span><span class="n">Cart</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">exists</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">select</span><span class="p">(</span><span class="n">Cart</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">Cart</span><span class="o">.</span><span class="n">cart_model_id</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+            <span class="n">Cart</span><span class="o">.</span><span class="n">is_available</span><span class="o">.</span><span class="n">is_</span><span class="p">(</span><span class="kc">True</span><span class="p">),</span> <span class="o">~</span><span class="n">booked</span>
+        <span class="p">)</span>
 
 <div class="viewcode-block" id="CartRepository.add_cart">
 <a class="viewcode-back" href="../../../cart_repository.html#app.repositories.cart_repository.CartRepository.add_cart">[документация]</a>

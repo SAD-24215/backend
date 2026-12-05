@@ -39,7 +39,7 @@ class RecordingService:
         )
 
     async def unrecord(self, *, run_id: int, user_id: int) -> RecordingDetails | None:
-        """Отменяет запись пользователя.
+        """Отменяет запись пользователя и освобождает закреплённые карты.
 
         Args:
             run_id: Идентификатор заезда.

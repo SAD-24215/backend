@@ -36,34 +36,74 @@ router = APIRouter(tags=["info"])
 def get_info_repository(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> InfoRepository:
-    """Создаёт репозиторий данных центра с сессией текущего запроса."""
+    """Создаёт репозиторий данных центра.
+
+    Args:
+        session: Сессия текущего запроса.
+
+    Returns:
+        Репозиторий данных картинг-центра.
+    """
     return InfoRepository(session)
 
 
 def get_info_service(
     repository: Annotated[InfoRepository, Depends(get_info_repository)],
 ) -> InfoService:
-    """Создаёт сервис картинг-центра для текущего запроса."""
+    """Создаёт сервис картинг-центра.
+
+    Args:
+        repository: Репозиторий данных центра и прайс-листа.
+
+    Returns:
+        Сервис картинг-центра для текущего запроса.
+    """
     return InfoService(repository)
 
 
 def get_cart_repository(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> CartRepository:
-    """Создаёт репозиторий картов с сессией текущего запроса."""
+    """Создаёт репозиторий картов.
+
+    Args:
+        session: Сессия текущего запроса.
+
+    Returns:
+        Репозиторий картов и их моделей.
+    """
     return CartRepository(session)
 
 
 def get_cart_service(
     repository: Annotated[CartRepository, Depends(get_cart_repository)],
 ) -> CartService:
-    """Создаёт сервис картов для текущего запроса."""
+    """Создаёт сервис картов.
+
+    Args:
+        repository: Репозиторий картов и их моделей.
+
+    Returns:
+        Сервис картов для текущего запроса.
+    """
     return CartService(repository)
 
 
 async def _info_response(
     info: CartCenterInfo | None, service: InfoService
 ) -> CartingResponse:
+    """Формирует ответ с адресом, правилами и прайс-листом центра.
+
+    Args:
+        info: Данные центра или None, если запись не найдена.
+        service: Сервис чтения прайс-листа.
+
+    Returns:
+        Данные центра и прайс-лист.
+
+    Raises:
+        HTTPException: HTTP 404, если записи о центре нет.
+    """
     if info is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -374,7 +414,7 @@ async def get_available_carts(
         service: Сервис картов.
 
     Returns:
-        Модели и число свободных картов на указанный интервал.
+        Все модели и число свободных картов каждой модели на этот интервал.
 
     Raises:
         HTTPException: HTTP 404, если интервал не найден у этого дня.

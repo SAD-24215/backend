@@ -20,13 +20,30 @@ router = APIRouter(tags=["recording"])
 def get_recording_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> RecordingService:
-    """Создаёт сервис записи на заезд для текущего запроса."""
+    """Создаёт сервис записи на заезд.
+
+    Args:
+        session: Сессия текущего запроса.
+
+    Returns:
+        Сервис создания и отмены записей на заезд.
+    """
     return RecordingService(RecordingRepository(session))
 
 
 async def _require_owner_or_admin(
     actor_id: int, user_id: int, users: UserService
 ) -> None:
+    """Проверяет право записывать пользователя или отменять его запись.
+
+    Args:
+        actor_id: ID инициатора запроса из access-токена.
+        user_id: ID пользователя, чья запись затронута.
+        users: Сервис чтения роли инициатора.
+
+    Raises:
+        HTTPException: HTTP 403, если инициатор не владелец и не администратор.
+    """
     if actor_id != user_id and not await users.is_admin(actor_id):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, detail="Owner or administrator required"
@@ -85,7 +102,7 @@ async def unrecord(
     users: Annotated[UserService, Depends(get_user_service)],
     service: Annotated[RecordingService, Depends(get_recording_service)],
 ) -> RecordingResponse:
-    """Помечает запись пользователя отменённой.
+    """Отменяет запись пользователя и освобождает закреплённые карты.
 
     Args:
         params: ID заезда и владельца записи.

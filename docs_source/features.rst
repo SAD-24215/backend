@@ -11,3 +11,6 @@
 
    user
    info
+   schedule
+   marshal
+   recording

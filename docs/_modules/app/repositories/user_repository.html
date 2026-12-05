@@ -198,17 +198,26 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../user_repository.html">Репозиторий пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../info_repository.html">Репозиторий картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../cart_repository.html">Репозиторий картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../schedule_repository.html">Репозиторий расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../marshal_repository.html">Репозиторий маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../recording_repository.html">Репозиторий записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../services.html">Сервисы</a><input aria-label="Toggle navigation of Сервисы" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../user_service.html">Сервис пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../info_service.html">Сервис картинг-центра</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../cart_service.html">Сервис картов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../schedule_service.html">Сервис расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../marshal_service.html">Сервис маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../recording_service.html">Сервис записей на заезд</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../features.html">Маршруты</a><input aria-label="Toggle navigation of Маршруты" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../user.html">API пользователей</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../info.html">API картинг-центра</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../schedule.html">API расписания</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../marshal.html">API маршалов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../recording.html">API записи на заезд</a></li>
 </ul>
 </li>
 </ul>
@@ -275,6 +284,7 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_normalize_email</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Нормализует email для хранения и поиска."""</span>
         <span class="k">return</span> <span class="n">validate_email</span><span class="p">(</span><span class="n">email</span><span class="p">,</span> <span class="n">check_deliverability</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">normalized</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">AsyncSession</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -408,6 +418,19 @@
         <span class="n">login</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">password_hash</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UserIdentity</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Создаёт аккаунт с системным UUID и указанной ролью.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            role: Имя существующей роли пользователя.</span>
+<span class="sd">            login: Email для входа или None для аккаунта без email.</span>
+<span class="sd">            password_hash: Хеш пароля или None для аккаунта без пароля.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Внутренний ID и системный UUID пользователя.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            LoginAlreadyExistsError: Email уже занят.</span>
+<span class="sd">        """</span>
         <span class="n">email</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize_email</span><span class="p">(</span><span class="n">login</span><span class="p">)</span> <span class="k">if</span> <span class="n">login</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="n">role_id</span> <span class="o">=</span> <span class="n">select</span><span class="p">(</span><span class="n">Role</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">Role</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">role</span><span class="p">)</span><span class="o">.</span><span class="n">scalar_subquery</span><span class="p">()</span>
         <span class="n">statement</span> <span class="o">=</span> <span class="p">(</span>
