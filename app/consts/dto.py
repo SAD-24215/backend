@@ -126,3 +126,16 @@ class CartsDict:
 class FoundedUser:
     login: str
     id: PositiveId
+
+
+@dataclass(frozen=True)
+class RunParticipant:
+    """Пользователь, записанный на интервал заезда.
+
+    Attributes:
+        user_id: Внутренний ID пользователя.
+        user_login: Email или None для аккаунта без email.
+    """
+
+    user_id: int
+    user_login: str | None
