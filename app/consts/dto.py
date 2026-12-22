@@ -139,3 +139,32 @@ class RunParticipant:
 
     user_id: int
     user_login: str | None
+
+
+@dataclass(frozen=True)
+class RunDay:
+    """Рабочий день заезда."""
+
+    id: int
+    date: date
+
+
+@dataclass(frozen=True)
+class RunCartDetails:
+    """Карт заезда и данные его модели."""
+
+    cart_id: int
+    cart_model_description: str
+    cart_model: str
+
+
+@dataclass(frozen=True)
+class RunDetails:
+    """Заезд с интервалом, рабочим днём и закреплёнными картами."""
+
+    id: int
+    available_hours: list[ScheduleHour]
+    day: RunDay
+    total_price: int
+    is_cancelled: bool
+    carts: list[RunCartDetails]

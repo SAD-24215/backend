@@ -1,14 +1,15 @@
-"""Читает список участников заезда."""
+"""Читает заезды пользователя и участников интервалов."""
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
-from app.consts.dto import RunParticipant
-from app.db.models import Run, User
+from app.consts.dto import RunCartDetails, RunDay, RunDetails, RunParticipant, ScheduleHour
+from app.db.models import AvailableHours, Cart, Run, RunCart, User
 
 
 class RunRepository:
-    """Читает участников по интервалу заезда.
+    """Читает заезды и участников расписания.
 
     Args:
         session: Асинхронная сессия текущего запроса.
@@ -16,6 +17,49 @@ class RunRepository:
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
+
+    async def get_runs(self, user_id: int) -> list[RunDetails]:
+        """Читает заезды указанного пользователя с днём, интервалом и картами.
+
+        Args:
+            user_id: Внутренний ID владельца заездов.
+
+        Returns:
+            Заезды по убыванию ID, включая отменённые.
+        """
+        statement = (
+            select(Run)
+            .where(Run.customer_id == user_id)
+            .options(
+                joinedload(Run.available_hours).joinedload(AvailableHours.day),
+                joinedload(Run.run_carts).joinedload(RunCart.cart).joinedload(Cart.cart_model),
+            )
+            .order_by(Run.id.desc())
+        )
+        runs = (await self.session.scalars(statement)).unique().all()
+        return [self._run_details(run) for run in runs]
+
+    @staticmethod
+    def _run_details(run: Run) -> RunDetails:
+        """Собирает поля заезда из загруженных связей."""
+        hour = run.available_hours
+        return RunDetails(
+            id=run.id,
+            available_hours=[
+                ScheduleHour(id=hour.id, start_time=hour.start_time, end_time=hour.end_time)
+            ],
+            day=RunDay(id=hour.day.id, date=hour.day.date),
+            total_price=run.total_price,
+            is_cancelled=run.is_cancelled,
+            carts=[
+                RunCartDetails(
+                    cart_id=link.cart_id,
+                    cart_model_description=link.cart.cart_model.description,
+                    cart_model=link.cart.cart_model.model,
+                )
+                for link in sorted(run.run_carts, key=lambda link: link.cart_id)
+            ],
+        )
 
     async def get_users(self, run_id: int) -> list[RunParticipant] | None:
         """Получает пользователей с активной записью на интервал заезда.

@@ -6,11 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session
-from app.features.user.route import require_admin
+from app.features.user.route import get_current_user_id, require_admin
 from app.repositories.run_repository import RunRepository
 from app.services.run_service import RunService
 
-from .schemas import UsersResponse
+from .schemas import RunResponse, UsersResponse
 
 router = APIRouter(tags=["runs"])
 
@@ -24,7 +24,7 @@ def get_run_service(
         session: Асинхронная сессия текущего запроса.
 
     Returns:
-        Сервис чтения участников заезда.
+        Сервис чтения заездов и их участников.
     """
     return RunService(RunRepository(session))
 
@@ -54,3 +54,24 @@ async def get_users(
     if users is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Run not found")
     return UsersResponse.model_validate({"users": users}, from_attributes=True)
+
+
+@router.get(
+    "/api/v1/runs",
+    status_code=status.HTTP_200_OK,
+)
+async def get_runs(
+    user_id: Annotated[int, Depends(get_current_user_id)],
+    service: Annotated[RunService, Depends(get_run_service)],
+) -> RunResponse:
+    """Возвращает заезды текущего пользователя.
+
+    Args:
+        user_id: Внутренний ID пользователя из access-токена.
+        service: Сервис чтения заездов.
+
+    Returns:
+        Заезды пользователя, включая отменённые, или пустой список.
+    """
+    runs = await service.get_runs(user_id)
+    return RunResponse.model_validate({"runs": runs}, from_attributes=True)
