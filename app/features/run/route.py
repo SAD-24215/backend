@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session
+from app.features.marshal.route import require_marshalling_role
 from app.features.user.route import get_current_user_id, require_admin
 from app.repositories.run_repository import RunRepository
 from app.services.run_service import RunService
@@ -32,13 +33,15 @@ def get_run_service(
 @router.get(
     "/api/v1/run/users",
     status_code=status.HTTP_200_OK,
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_marshalling_role)],
 )
 async def get_users(
     run_id: Annotated[int, Query(gt=0, le=2_147_483_647)],
     service: Annotated[RunService, Depends(get_run_service)],
 ) -> UsersResponse:
     """Возвращает участников, записанных на тот же интервал, что и заезд.
+
+    Маршрут доступен пользователям с ролью admin или marshal.
 
     Args:
         run_id: ID заезда.
