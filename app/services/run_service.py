@@ -1,4 +1,4 @@
-"""Чтение заездов пользователя и участников интервалов."""
+"""Чтение заездов и участников интервалов."""
 
 from app.consts.dto import RunDetails, RunParticipant
 from app.repositories.run_repository import RunRepository
@@ -24,6 +24,17 @@ class RunService:
             Список заездов или пустой список, если записей нет.
         """
         return await self.repository.get_runs(user_id)
+
+    async def get_runs_by_day(self, day_id: int) -> list[RunDetails]:
+        """Получает все заезды рабочего дня.
+
+        Args:
+            day_id: Внутренний ID рабочего дня.
+
+        Returns:
+            Список заездов, включая отменённые, или пустой список.
+        """
+        return await self.repository.get_runs_by_day(day_id)
 
     async def get_users(self, run_id: int) -> list[RunParticipant] | None:
         """Получает участников интервала заезда.

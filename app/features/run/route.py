@@ -75,3 +75,25 @@ async def get_runs(
     """
     runs = await service.get_runs(user_id)
     return RunResponse.model_validate({"runs": runs}, from_attributes=True)
+
+
+@router.get(
+    "/api/v1/runs/all",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_admin)],
+)
+async def get_runs_by_day(
+    day_id: Annotated[int, Query(gt=0, le=2_147_483_647)],
+    service: Annotated[RunService, Depends(get_run_service)],
+) -> RunResponse:
+    """Возвращает все заезды рабочего дня администратору.
+
+    Args:
+        day_id: Внутренний ID рабочего дня.
+        service: Сервис чтения заездов.
+
+    Returns:
+        Заезды дня, включая отменённые, или пустой список.
+    """
+    runs = await service.get_runs_by_day(day_id)
+    return RunResponse.model_validate({"runs": runs}, from_attributes=True)

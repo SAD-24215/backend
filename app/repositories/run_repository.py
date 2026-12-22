@@ -1,6 +1,6 @@
-"""Читает заезды пользователя и участников интервалов."""
+"""Читает заезды и участников интервалов."""
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -27,10 +27,28 @@ class RunRepository:
         Returns:
             Заезды по убыванию ID, включая отменённые.
         """
+        return await self._fetch_runs(select(Run).where(Run.customer_id == user_id))
+
+    async def get_runs_by_day(self, day_id: int) -> list[RunDetails]:
+        """Читает заезды на всех интервалах указанного рабочего дня.
+
+        Args:
+            day_id: Внутренний ID рабочего дня.
+
+        Returns:
+            Заезды по убыванию ID, включая отменённые.
+        """
+        statement = select(Run).where(
+            Run.available_hours.has(AvailableHours.day_id == day_id)
+        )
+        return await self._fetch_runs(statement)
+
+    async def _fetch_runs(self, statement: Select[tuple[Run]]) -> list[RunDetails]:
+        """Загружает связанные данные и собирает DTO заездов."""
         statement = (
-            select(Run)
-            .where(Run.customer_id == user_id)
+            statement
             .options(
+                joinedload(Run.customer).load_only(User.email),
                 joinedload(Run.available_hours).joinedload(AvailableHours.day),
                 joinedload(Run.run_carts).joinedload(RunCart.cart).joinedload(Cart.cart_model),
             )
@@ -59,6 +77,7 @@ class RunRepository:
                 )
                 for link in sorted(run.run_carts, key=lambda link: link.cart_id)
             ],
+            user_login=run.customer.email,
         )
 
     async def get_users(self, run_id: int) -> list[RunParticipant] | None:

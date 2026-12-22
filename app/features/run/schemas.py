@@ -67,6 +67,7 @@ class RunModel(BaseModel):
         total_price: Цена заезда на момент записи.
         is_cancelled: Признак отмены.
         carts: Закреплённые карты.
+        user_login: Email владельца записи или None для аккаунта без email.
     """
 
     id: int
@@ -75,13 +76,14 @@ class RunModel(BaseModel):
     total_price: int
     is_cancelled: bool
     carts: list[CartModel]
+    user_login: str | None
 
 
 class RunResponse(BaseModel):
-    """Список заездов текущего пользователя.
+    """Список заездов.
 
     Attributes:
-        runs: Заезды пользователя, включая отменённые.
+        runs: Заезды по условиям запроса, включая отменённые.
     """
 
     runs: list[RunModel]

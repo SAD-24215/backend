@@ -168,3 +168,4 @@ class RunDetails:
     total_price: int
     is_cancelled: bool
     carts: list[RunCartDetails]
+    user_login: str | None
