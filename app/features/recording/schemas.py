@@ -7,6 +7,11 @@ from pydantic import BaseModel, ConfigDict, Field
 PositiveId = Annotated[int, Field(gt=0, le=2_147_483_647)]
 
 
+class CartsDict(BaseModel):
+    card_model_id: PositiveId
+    count: int
+
+
 class RecordPayload(BaseModel):
     """Данные для записи пользователя на заезд.
 
@@ -20,7 +25,7 @@ class RecordPayload(BaseModel):
     user_id: PositiveId
     hour_id: PositiveId
     day_id: PositiveId
-    cart_model_id: PositiveId
+    carts: list[CartsDict]
 
 
 class UnrecordQuery(BaseModel):

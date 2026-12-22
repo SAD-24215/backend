@@ -5,6 +5,15 @@ from typing import Literal
 from email_validator import validate_email
 from pydantic import UUID4, BaseModel, ConfigDict, Field, SecretStr, field_validator
 
+from app.features.recording.schemas import PositiveId
+
+
+class FoundedUser(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    user_id: PositiveId = Field(validation_alias="id")
+    user_login: str = Field(validation_alias="login")
+
 
 class LoginPayload(BaseModel):
     """Данные для входа по email и паролю.
@@ -123,3 +132,7 @@ class RoleResponse(BaseModel):
     """
 
     role: Literal["admin", "marshal", "customer"]
+
+
+class FoundedUserResponse(BaseModel):
+    users: list[FoundedUser]

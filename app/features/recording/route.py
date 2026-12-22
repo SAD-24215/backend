@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.consts.dto import CartsDict
 from app.consts.exceptions import RecordingConflictError
 from app.db.session import get_session
 from app.features.user.route import get_current_user_id, get_user_service
@@ -63,7 +64,7 @@ async def record(
     """Записывает пользователя на заезд.
 
     Args:
-        payload: ID пользователя, интервала, рабочего дня и модели карта.
+        payload: ID пользователя, интервала, рабочего дня и список картов.
         actor_id: ID инициатора из access-токена.
         users: Сервис проверки роли администратора.
         service: Сервис записи на заезд.
@@ -73,15 +74,19 @@ async def record(
 
     Raises:
         HTTPException: HTTP 403 при отсутствии доступа, HTTP 404 при отсутствии
-            связанных данных или HTTP 409, если нет свободного карта этой модели.
+            связанных данных или HTTP 409, если нет свободных картов.
     """
     await _require_owner_or_admin(actor_id, payload.user_id, users)
+    carts_dict = [
+        CartsDict(card_model_id=item.card_model_id, count=item.count)
+        for item in payload.carts
+    ]
     try:
         recording = await service.record(
             user_id=payload.user_id,
             hour_id=payload.hour_id,
             day_id=payload.day_id,
-            cart_model_id=payload.cart_model_id,
+            carts_dict=carts_dict,
         )
     except RecordingConflictError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc

@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from datetime import date, time
 
+from app.features.recording.schemas import PositiveId
+
 
 @dataclass(frozen=True)
 class UserIdentity:
@@ -112,3 +114,15 @@ class AvailableCartModel:
     cart_model_id: int
     name: str
     available_count: int
+
+
+@dataclass(frozen=True)
+class CartsDict:
+    card_model_id: PositiveId
+    count: int
+
+
+@dataclass(frozen=True)
+class FoundedUser:
+    login: str
+    id: PositiveId

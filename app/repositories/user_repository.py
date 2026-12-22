@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.consts.dto import UserIdentity
+from app.consts.dto import FoundedUser, UserIdentity
 from app.consts.exceptions import (
     ClassicCredentialsAlreadySetError,
     LoginAlreadyExistsError,
@@ -114,6 +114,24 @@ class UserRepository:
         )
         async with self.session.begin():
             return await self.session.scalar(statement)
+
+    async def get_users_by_login(self, line: str) -> list[FoundedUser]:
+        """Ищет клиентов (customer) по фрагменту логина.
+
+        Args:
+            line: Фрагмент логина.
+
+        Returns:
+            Список пользователей с ролью customer или пустой список.
+        """
+        statement = (
+            select(User.id, User.email)
+            .join(Role, User.role_id == Role.id)
+            .where(User.email.ilike(f"%{line}%"), Role.name == "customer")
+        )
+        async with self.session.begin():
+            rows = await self.session.execute(statement)
+            return [FoundedUser(id=row.id, login=row.email) for row in rows]
 
     async def get_role_name_by_email(self, email: str) -> str | None:
         """Ищет роль пользователя по нормализованному email.

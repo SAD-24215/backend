@@ -34,6 +34,7 @@ from app.services.user_service import UserService
 from .schemas import (
     AddEmployeePayload,
     EmployeeResponse,
+    FoundedUserResponse,
     LoginPayload,
     RefreshAccessTokenResponse,
     RoleResponse,
@@ -427,3 +428,15 @@ async def get_role(
             headers={"WWW-Authenticate": "Bearer"},
         )
     return RoleResponse.model_validate({"role": role})
+
+
+@router.get(
+    "/api/v1/users/search",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_admin)],
+)
+async def search(
+    service: Annotated[UserService, Depends(get_user_service)], search_str: str
+) -> FoundedUserResponse:
+    users = await service.search_users(search_str)
+    return FoundedUserResponse.model_validate({"users": users}, from_attributes=True)

@@ -1,6 +1,6 @@
 """Запись на заезд и её отмена."""
 
-from app.consts.dto import RecordingDetails
+from app.consts.dto import CartsDict, RecordingDetails
 from app.repositories.recording_repository import RecordingRepository
 
 
@@ -15,7 +15,7 @@ class RecordingService:
         self.repository = repository
 
     async def record(
-        self, *, user_id: int, hour_id: int, day_id: int, cart_model_id: int
+        self, *, user_id: int, hour_id: int, day_id: int, carts_dict: list[CartsDict]
     ) -> RecordingDetails | None:
         """Записывает пользователя на заезд.
 
@@ -32,10 +32,7 @@ class RecordingService:
             RecordingConflictError: На этот интервал нет свободных картов модели.
         """
         return await self.repository.record(
-            user_id=user_id,
-            hour_id=hour_id,
-            day_id=day_id,
-            cart_model_id=cart_model_id,
+            user_id=user_id, hour_id=hour_id, day_id=day_id, carts_dict=carts_dict
         )
 
     async def unrecord(self, *, run_id: int, user_id: int) -> RecordingDetails | None:

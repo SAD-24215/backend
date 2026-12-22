@@ -4,7 +4,7 @@ from pwdlib import PasswordHash
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
-from app.consts.dto import UserIdentity
+from app.consts.dto import FoundedUser, UserIdentity
 from app.repositories.user_repository import UserRepository
 
 password_hasher = PasswordHash.recommended()
@@ -61,7 +61,9 @@ class UserService:
             LoginAlreadyExistsError: Email уже занят.
         """
         password_hash = await run_in_threadpool(password_hasher.hash, password)
-        return await self.repository.create_customer(login=login, password_hash=password_hash)
+        return await self.repository.create_customer(
+            login=login, password_hash=password_hash
+        )
 
     async def add_employee(self, login: str, password: str, role: str) -> UserIdentity:
         """Создаёт аккаунт сотрудника и хеширует его пароль.
@@ -92,6 +94,17 @@ class UserService:
             Имя роли или None, если пользователь не найден.
         """
         return await self.repository.get_role_name(user_id)
+
+    async def search_users(self, line: str) -> list[FoundedUser]:
+        """Передает фрагмент логина в репозиторий для поиска.
+
+        Args:
+            line: Фрагмент логина.
+
+        Returns:
+            Список dto пользователей или пустой.
+        """
+        return await self.repository.get_users_by_login(line)
 
     async def is_admin(self, user_id: int) -> bool:
         """Проверяет роль администратора.
@@ -126,7 +139,9 @@ class UserService:
 
         return await self.repository.get_by_system_id(system_id)
 
-    async def authenticate(self, email: str | None, password: str | None) -> UserIdentity | None:
+    async def authenticate(
+        self, email: str | None, password: str | None
+    ) -> UserIdentity | None:
         """Ищет пользователя по email и сверяет пароль с сохранённым хешем.
 
         Args:
