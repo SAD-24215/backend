@@ -6,7 +6,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.consts.dto import DayDetails, HourDetails, ScheduleDay, ScheduleHour
+from app.consts.dto import DayDetails, HourDetails, ScheduleDay, ScheduleHour, ScheduleRun
 from app.consts.exceptions import (
     DayAlreadyExistsError,
     DayInUseError,
@@ -15,7 +15,7 @@ from app.consts.exceptions import (
     HourInUseError,
     InvalidMarshallError,
 )
-from app.db.models import AvailableHours, Day, Role, User
+from app.db.models import AvailableHours, Day, Role, Run, User
 
 
 class ScheduleRepository:
@@ -29,15 +29,15 @@ class ScheduleRepository:
         self.session = session
 
     async def get_day(self, day_date: date) -> ScheduleDay | None:
-        """Читает день и его интервалы.
+        """Читает интервалы и заезды указанной даты.
 
         Args:
             day_date: Дата рабочего дня.
 
         Returns:
-            День с отсортированными интервалами или None, если даты нет.
+            День с отсортированными интервалами и заездами или None, если даты нет.
             При нескольких записях на одну дату ID дня и маршала берутся
-            из первой строки результата, а интервалы собираются со всех записей.
+            из первой строки результата, а интервалы и заезды — со всех записей.
         """
         statement = (
             select(
@@ -46,25 +46,48 @@ class ScheduleRepository:
                 AvailableHours.id,
                 AvailableHours.start_time,
                 AvailableHours.end_time,
+                Run.id,
+                Run.is_cancelled,
             )
             .select_from(Day)
             .outerjoin(AvailableHours, AvailableHours.day_id == Day.id)
+            .outerjoin(Run, Run.available_hours_id == AvailableHours.id)
             .where(Day.date == day_date)
-            .distinct()
-            .order_by(AvailableHours.start_time, AvailableHours.end_time)
+            .order_by(
+                AvailableHours.start_time, AvailableHours.end_time, AvailableHours.id, Run.id
+            )
         )
         result = await self.session.execute(statement)
         rows = result.tuples().all()
         if not rows:
             return None
 
-        day_id, marshal_id, _, _, _ = rows[0]
-        hours = tuple(
-            ScheduleHour(start_time=start_time, end_time=end_time, id=hour_id)
-            for _, _, hour_id, start_time, end_time in rows
-            if hour_id is not None
+        day_id, marshal_id, *_ = rows[0]
+        hours: dict[int, ScheduleHour] = {}
+        runs: list[ScheduleRun] = []
+        for row_day_id, _, hour_id, start_time, end_time, run_id, is_cancelled in rows:
+            if hour_id is None:
+                continue
+            if hour_id not in hours:
+                hours[hour_id] = ScheduleHour(
+                    id=hour_id, start_time=start_time, end_time=end_time
+                )
+            if run_id is not None:
+                runs.append(
+                    ScheduleRun(
+                        id=run_id,
+                        available_hours_ids=(hour_id,),
+                        day_id=row_day_id,
+                        is_cancelled=is_cancelled,
+                    )
+                )
+        return ScheduleDay(
+            id=day_id,
+            date=day_date,
+            hours=tuple(hours.values()),
+            marshal_id=marshal_id,
+            runs=tuple(runs),
         )
-        return ScheduleDay(id=day_id, date=day_date, hours=hours, marshal_id=marshal_id)
 
     async def get_day_by_id(self, day_id: int) -> DayDetails | None:
         """Получает поля рабочего дня по ID.

@@ -20,6 +20,22 @@ class HourModel(BaseModel):
     id: int
 
 
+class RunModel(BaseModel):
+    """Поля заезда в недельном расписании.
+
+    Attributes:
+        id: Идентификатор заезда.
+        available_hours_ids: Идентификаторы интервалов заезда.
+        day_id: Идентификатор рабочего дня заезда.
+        is_cancelled: Признак отмены.
+    """
+
+    id: int
+    available_hours_ids: list[int]
+    day_id: int
+    is_cancelled: bool
+
+
 class DayModel(BaseModel):
     """Расписание одной календарной даты.
 
@@ -28,12 +44,14 @@ class DayModel(BaseModel):
         date: Дата.
         hours: Интервалы по времени начала. Пустой список, если их нет.
         marshal_id: ID маршала для записи дня или None.
+        runs: Заезды на эту дату, включая отменённые.
     """
 
     id: int
     date: date
     hours: list[HourModel]
     marshal_id: int | None
+    runs: list[RunModel]
 
 
 class WeekResponse(BaseModel):

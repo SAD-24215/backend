@@ -44,13 +44,31 @@ class ScheduleHour:
 
 
 @dataclass(frozen=True)
+class ScheduleRun:
+    """Поля заезда в недельном расписании.
+
+    Attributes:
+        id: Идентификатор заезда.
+        available_hours_ids: Идентификаторы интервалов заезда.
+        day_id: Идентификатор рабочего дня.
+        is_cancelled: Признак отмены.
+    """
+
+    id: int
+    available_hours_ids: tuple[int, ...]
+    day_id: int
+    is_cancelled: bool
+
+
+@dataclass(frozen=True)
 class ScheduleDay:
-    """Календарная дата и её интервалы расписания."""
+    """Календарная дата, её интервалы и заезды."""
 
     id: int
     date: date
     hours: tuple[ScheduleHour, ...]
     marshal_id: int | None
+    runs: tuple[ScheduleRun, ...] = ()
 
 
 @dataclass(frozen=True)
